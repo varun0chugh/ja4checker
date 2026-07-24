@@ -1,0 +1,15 @@
+import { analyzeConnection } from '../../lib/ja4-engine.js';
+
+export const prerender = false;
+
+export const ALL = ({ request }) => {
+  const analysis = analyzeConnection(request, request.headers);
+  return new Response(analysis.ja4, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store, max-age=0',
+      'Access-Control-Allow-Origin': '*'
+    }
+  });
+};

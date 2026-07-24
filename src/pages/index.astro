@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import HeroInspector from '../components/HeroInspector.astro';
+import ApiCurlDocs from '../components/ApiCurlDocs.astro';
+import JA4Simulator from '../components/JA4Simulator.astro';
+import AdBanner from '../components/AdBanner.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+	title="JA4 & TLS Fingerprint Inspector | Cloudflare WAF Debugger"
+	description="Free online JA4, JA4H, and TLS Client Hello fingerprint inspector. Test Python, Go, Rust, curl, and browser signatures to debug Cloudflare 403 blocks and bot management."
+>
+	<Header />
+	
+	<main class="container">
+		<!-- Top Leaderboard Ad Slot for AdSense -->
+		<AdBanner slotId="top-leaderboard-01" format="leaderboard" />
+
+		<!-- Main Hero Inspector Card -->
+		<HeroInspector />
+
+		<!-- Middle In-Content Native Ad Slot -->
+		<AdBanner slotId="mid-content-02" format="card" />
+
+		<!-- Developer API & CLI Documentation -->
+		<ApiCurlDocs />
+
+		<!-- Interactive JA4 Simulator & Database -->
+		<JA4Simulator />
+
+		<!-- Bottom Ad Slot -->
+		<AdBanner slotId="bottom-banner-03" format="leaderboard" />
+	</main>
+
+	<Footer />
+</Layout>

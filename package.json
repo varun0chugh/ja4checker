@@ -1,0 +1,16 @@
+{
+  "name": "ja4-inspector-microservice",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.0.2",
+    "astro": "^7.1.3",
+    "express": "^5.2.1"
+  }
+}

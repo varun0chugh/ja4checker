@@ -1,0 +1,96 @@
+---
+---
+<footer class="site-footer">
+	<div class="container footer-grid">
+		<div class="footer-col brand-col">
+			<div class="footer-logo">🔒 JA4Checker</div>
+			<p class="footer-desc">
+				Free developer tool and microservice for inspecting TLS Client Hello parameters, JA4/JA4H strings, and Cloudflare WAF bot fingerprints.
+			</p>
+			<div class="footer-copy">&copy; 2026 JA4Checker. Open-source microservice.</div>
+		</div>
+
+		<div class="footer-col">
+			<div class="col-title">JA4 Resources & Specs</div>
+			<ul class="footer-links">
+				<li><a href="https://github.com/FoxIO-LLC/ja4" target="_blank" rel="noopener">FoxIO Official JA4 Specification</a></li>
+				<li><a href="https://developers.cloudflare.com" target="_blank" rel="noopener">Cloudflare Bot Management Docs</a></li>
+				<li><a href="#cli-api">Plaintext JA4 API</a></li>
+				<li><a href="#simulator">TLS Cipher Database</a></li>
+			</ul>
+		</div>
+
+		<div class="footer-col">
+			<div class="col-title">Popular Searches</div>
+			<ul class="footer-links">
+				<li><a href="#active-inspector">Check TLS Fingerprint Online</a></li>
+				<li><a href="#cli-api">Bypass Cloudflare 403 Python</a></li>
+				<li><a href="#simulator">curl_cffi vs requests TLS</a></li>
+				<li><a href="#cli-api">curl TLS Fingerprint Generator</a></li>
+			</ul>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		border-top: 1px solid var(--border-card);
+		background: rgba(9, 13, 22, 0.95);
+		padding: 3rem 0 2rem;
+		margin-top: 4rem;
+	}
+
+	.footer-grid {
+		display: grid;
+		grid-template-columns: 2fr 1fr 1fr;
+		gap: 2rem;
+	}
+
+	.footer-logo {
+		font-size: 1.2rem;
+		font-weight: 700;
+		color: #ffffff;
+		margin-bottom: 0.75rem;
+	}
+
+	.footer-desc {
+		font-size: 0.85rem;
+		color: var(--text-muted);
+		line-height: 1.5;
+		margin-bottom: 1rem;
+	}
+
+	.footer-copy {
+		font-size: 0.75rem;
+		color: rgba(255, 255, 255, 0.4);
+	}
+
+	.col-title {
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: #ffffff;
+		margin-bottom: 0.85rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.footer-links {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.footer-links a {
+		font-size: 0.82rem;
+		color: var(--text-muted);
+	}
+
+	.footer-links a:hover {
+		color: var(--accent-cyan);
+	}
+
+	@media (max-width: 768px) {
+		.footer-grid { grid-template-columns: 1fr; }
+	}
+</style>

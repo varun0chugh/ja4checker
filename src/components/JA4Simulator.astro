@@ -1,0 +1,322 @@
+---
+import { FINGERPRINT_PRESETS } from '../lib/ja4-engine.js';
+---
+
+<section id="simulator" class="simulator-section">
+	<div class="glass-card">
+		<div class="section-title-group">
+			<span class="section-badge">INTERACTIVE DEBUGGER</span>
+			<h2 class="section-title">JA4 Fingerprint Database & Simulator</h2>
+			<p class="section-subtitle">Compare active client signatures against standard browsers and HTTP libraries to debug Cloudflare block points.</p>
+		</div>
+
+		<!-- Selector Tabs -->
+		<div class="preset-selector-row">
+			<label class="selector-label">Select Client Preset:</label>
+			<div class="tabs-container">
+				{Object.entries(FINGERPRINT_PRESETS).map(([key, item], index) => (
+					<button 
+						class={`tab-btn ${index === 0 ? 'active' : ''}`}
+						data-key={key}
+					>
+						<span class="tab-dot" data-type={item.type}></span>
+						<span>{item.name}</span>
+					</button>
+				))}
+			</div>
+		</div>
+
+		<!-- Simulator Details Box -->
+		<div class="simulator-details-box">
+			<div class="sim-header">
+				<div>
+					<h3 id="sim-title" class="sim-title">{FINGERPRINT_PRESETS['chrome-126-win'].name}</h3>
+					<span id="sim-waf-tag" class="badge badge-emerald">WAF STATUS: {FINGERPRINT_PRESETS['chrome-126-win'].waf_result}</span>
+				</div>
+				<div class="sim-alpn">
+					<span class="alpn-label">ALPN:</span>
+					<span id="sim-alpn-val" class="badge badge-cyan">{FINGERPRINT_PRESETS['chrome-126-win'].alpn}</span>
+				</div>
+			</div>
+
+			<div class="sim-grid">
+				<div class="sim-card">
+					<div class="sim-card-title">JA4 TLS Fingerprint</div>
+					<code id="sim-ja4" class="sim-code">{FINGERPRINT_PRESETS['chrome-126-win'].ja4}</code>
+				</div>
+				<div class="sim-card">
+					<div class="sim-card-title">JA4H HTTP Fingerprint</div>
+					<code id="sim-ja4h" class="sim-code">{FINGERPRINT_PRESETS['chrome-126-win'].ja4h}</code>
+				</div>
+			</div>
+
+			<div class="sim-card ua-card">
+				<div class="sim-card-title">User-Agent Header</div>
+				<div id="sim-ua" class="sim-ua-text">{FINGERPRINT_PRESETS['chrome-126-win'].user_agent}</div>
+			</div>
+
+			<div class="lists-grid">
+				<div class="list-card">
+					<div class="list-title">Cipher Suites Sequence</div>
+					<ul id="sim-ciphers" class="custom-list">
+						{FINGERPRINT_PRESETS['chrome-126-win'].ciphers.map(c => <li><code>{c}</code></li>)}
+					</ul>
+				</div>
+
+				<div class="list-card">
+					<div class="list-title">TLS Extensions Sequence</div>
+					<ul id="sim-extensions" class="custom-list">
+						{FINGERPRINT_PRESETS['chrome-126-win'].extensions.map(e => <li><code>{e}</code></li>)}
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script is:inline>
+	const presetsData = {
+		'chrome-126-win': {
+			name: 'Chrome 126 (Windows 11)',
+			ja4: 't13d1516h2_8daaf6152771_000000000000',
+			ja4h: 'ge20cn0011_3a41b52c00e1',
+			alpn: 'h2',
+			user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+			waf_result: 'PASS',
+			ciphers: ['1301 (TLS_AES_128_GCM_SHA256)', '1302 (TLS_AES_256_GCM_SHA384)', '1303 (TLS_CHACHA20_POLY1305_SHA256)', 'c02f', 'c030'],
+			extensions: ['0000 (server_name)', '0023 (extended_master_secret)', '0010 (alpn)', '0033 (key_share)', '002b (supported_versions)']
+		},
+		'firefox-127-mac': {
+			name: 'Firefox 127 (macOS)',
+			ja4: 't13d1715h2_1e4f45447171_2c3a5b6c7d8e',
+			ja4h: 'ge20cnen12_9f8d7e6c5b4a',
+			alpn: 'h2',
+			user_agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:127.0) Gecko/20100101 Firefox/127.0',
+			waf_result: 'PASS',
+			ciphers: ['1301', '1303', '1302', 'c02b', 'c02f', 'cca9'],
+			extensions: ['0000', '0010', '000b', '000a', '0033', '0016', '002b']
+		},
+		'python-requests': {
+			name: 'Python 3.11 (requests + urllib3)',
+			ja4: 't13d1309h1_e7c8b9a01234_7a6b5c4d3e2f',
+			ja4h: 'ge11nn0004_112233445566',
+			alpn: 'http/1.1',
+			user_agent: 'python-requests/2.31.0',
+			waf_result: 'BLOCKED BY CLOUDFLARE',
+			ciphers: ['1301', '1302', '1303', 'c02c', 'c02d', 'c030'],
+			extensions: ['0000', '000b', '000a', '000d', '002b']
+		},
+		'python-curl-cffi': {
+			name: 'Python curl_cffi (Chrome Impersonate)',
+			ja4: 't13d1516h2_8daaf6152771_000000000000',
+			ja4h: 'ge20cn0011_3a41b52c00e1',
+			alpn: 'h2',
+			user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+			waf_result: 'PASS (Bypasses WAF)',
+			ciphers: ['1301 (TLS_AES_128_GCM_SHA256)', '1302', '1303', 'c02f', 'c030'],
+			extensions: ['0000', '0023', '0010', '0033', '002b']
+		},
+		'go-net-http': {
+			name: 'Go 1.22 (net/http default)',
+			ja4: 't13d1410h2_445566778899_aabbccddeeff',
+			ja4h: 'ge20nn0005_998877665544',
+			alpn: 'h2',
+			user_agent: 'Go-http-client/2.0',
+			waf_result: 'BLOCKED BY CLOUDFLARE',
+			ciphers: ['1301', '1302', '1303', 'c02f', 'c030'],
+			extensions: ['0000', '0010', '000d', '002b']
+		}
+	};
+
+	document.addEventListener('DOMContentLoaded', () => {
+		const tabs = document.querySelectorAll('.tab-btn');
+		const titleEl = document.getElementById('sim-title');
+		const wafEl = document.getElementById('sim-waf-tag');
+		const alpnEl = document.getElementById('sim-alpn-val');
+		const ja4El = document.getElementById('sim-ja4');
+		const ja4hEl = document.getElementById('sim-ja4h');
+		const uaEl = document.getElementById('sim-ua');
+		const ciphersEl = document.getElementById('sim-ciphers');
+		const extEl = document.getElementById('sim-extensions');
+
+		tabs.forEach(tab => {
+			tab.addEventListener('click', () => {
+				tabs.forEach(t => t.classList.remove('active'));
+				tab.classList.add('active');
+
+				const key = tab.getAttribute('data-key');
+				const data = presetsData[key];
+				if (!data) return;
+
+				titleEl.textContent = data.name;
+				wafEl.textContent = 'WAF STATUS: ' + data.waf_result;
+				wafEl.className = data.waf_result.includes('BLOCKED') ? 'badge badge-rose' : 'badge badge-emerald';
+				alpnEl.textContent = data.alpn;
+				ja4El.textContent = data.ja4;
+				ja4hEl.textContent = data.ja4h;
+				uaEl.textContent = data.user_agent;
+
+				ciphersEl.innerHTML = data.ciphers.map(c => `<li><code>${c}</code></li>`).join('');
+				extEl.innerHTML = data.extensions.map(e => `<li><code>${e}</code></li>`).join('');
+			});
+		});
+	});
+</script>
+
+<style>
+	.simulator-section {
+		margin: 2.5rem 0;
+	}
+
+	.preset-selector-row {
+		margin-bottom: 1.5rem;
+	}
+
+	.selector-label {
+		display: block;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--text-muted);
+		margin-bottom: 0.5rem;
+	}
+
+	.tabs-container {
+		display: flex;
+		gap: 0.65rem;
+		flex-wrap: wrap;
+	}
+
+	.tab-btn {
+		background: rgba(255, 255, 255, 0.04);
+		border: 1px solid var(--border-card);
+		color: var(--text-muted);
+		padding: 0.5rem 0.85rem;
+		border-radius: 8px;
+		font-size: 0.82rem;
+		font-weight: 500;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		transition: all 0.2s ease;
+	}
+
+	.tab-btn:hover {
+		background: rgba(255, 255, 255, 0.08);
+		color: var(--text-main);
+	}
+
+	.tab-btn.active {
+		background: rgba(6, 182, 212, 0.15);
+		border-color: rgba(6, 182, 212, 0.4);
+		color: #ffffff;
+		font-weight: 600;
+	}
+
+	.tab-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #9ca3af;
+	}
+
+	.tab-dot[data-type="browser"] { background: #10b981; }
+	.tab-dot[data-type="bot"] { background: #f43f5e; }
+	.tab-dot[data-type="stealth-bot"] { background: #06b6d4; }
+
+	.simulator-details-box {
+		background: rgba(9, 13, 22, 0.8);
+		border: 1px solid var(--border-card);
+		border-radius: 12px;
+		padding: 1.5rem;
+	}
+
+	.sim-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 1.25rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--border-card);
+	}
+
+	.sim-title {
+		font-size: 1.25rem;
+		font-weight: 700;
+		margin-bottom: 0.35rem;
+	}
+
+	.sim-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1rem;
+		margin-bottom: 1rem;
+	}
+
+	.sim-card {
+		background: rgba(255, 255, 255, 0.03);
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 8px;
+		padding: 1rem;
+	}
+
+	.sim-card-title {
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--text-muted);
+		margin-bottom: 0.35rem;
+	}
+
+	.sim-code {
+		font-size: 0.95rem;
+		color: var(--accent-cyan);
+		word-break: break-all;
+	}
+
+	.ua-card {
+		margin-bottom: 1.25rem;
+	}
+
+	.sim-ua-text {
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
+		color: var(--text-main);
+	}
+
+	.lists-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1rem;
+	}
+
+	.list-card {
+		background: rgba(0, 0, 0, 0.3);
+		border: 1px solid var(--border-card);
+		border-radius: 8px;
+		padding: 1rem;
+	}
+
+	.list-title {
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--text-muted);
+		margin-bottom: 0.5rem;
+	}
+
+	.custom-list {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.custom-list code {
+		font-size: 0.78rem;
+		color: #94a3b8;
+	}
+
+	@media (max-width: 768px) {
+		.sim-grid, .lists-grid { grid-template-columns: 1fr; }
+		.sim-header { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+	}
+</style>

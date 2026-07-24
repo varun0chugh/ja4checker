@@ -1,0 +1,121 @@
+---
+---
+<header class="site-header">
+	<div class="container header-content">
+		<a href="/" class="brand">
+			<img src="/favicon.svg" alt="Ja4 Logo" class="brand-logo-img" width="36" height="36" />
+			<div class="brand-text">
+				<span class="brand-name">JA4<span class="highlight">Checker</span></span>
+				<span class="brand-tag">TLS Fingerprint Debugger</span>
+			</div>
+		</a>
+
+		<nav class="nav-links">
+			<a href="#active-inspector">Live Inspector</a>
+			<a href="#cli-api">CLI Endpoints</a>
+			<a href="#simulator">Fingerprint Simulator</a>
+			<a href="#faq">FAQ & Spec</a>
+		</nav>
+
+		<div class="header-status">
+			<span class="status-dot"></span>
+			<span class="status-text">Microservice Active</span>
+		</div>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		border-bottom: 1px solid var(--border-card);
+		background: rgba(9, 13, 22, 0.85);
+		backdrop-filter: blur(12px);
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		padding: 0.9rem 0;
+	}
+
+	.header-content {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		text-decoration: none;
+	}
+
+	.brand-logo-img {
+		border-radius: 8px;
+		box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+	}
+
+	.brand-name {
+		font-size: 1.25rem;
+		font-weight: 700;
+		color: #ffffff;
+		letter-spacing: -0.02em;
+	}
+
+	.brand-name .highlight {
+		color: var(--accent-cyan);
+	}
+
+	.brand-tag {
+		display: block;
+		font-size: 0.7rem;
+		color: var(--text-muted);
+		font-weight: 400;
+		margin-top: -3px;
+	}
+
+	.nav-links {
+		display: flex;
+		gap: 1.75rem;
+	}
+
+	.nav-links a {
+		color: var(--text-muted);
+		font-size: 0.9rem;
+		font-weight: 500;
+	}
+
+	.nav-links a:hover {
+		color: var(--text-main);
+	}
+
+	.header-status {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		background: rgba(16, 185, 129, 0.1);
+		border: 1px solid rgba(16, 185, 129, 0.25);
+		padding: 0.35rem 0.75rem;
+		border-radius: 9999px;
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: #34d399;
+	}
+
+	.status-dot {
+		width: 8px;
+		height: 8px;
+		background-color: #10b981;
+		border-radius: 50%;
+		box-shadow: 0 0 8px #10b981;
+		animation: pulse 2s infinite;
+	}
+
+	@keyframes pulse {
+		0% { opacity: 1; transform: scale(1); }
+		50% { opacity: 0.4; transform: scale(0.9); }
+		100% { opacity: 1; transform: scale(1); }
+	}
+
+	@media (max-width: 768px) {
+		.nav-links { display: none; }
+	}
+</style>

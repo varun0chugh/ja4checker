@@ -1,0 +1,217 @@
+---
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const { 
+  title = "JA4 & TLS Fingerprint Inspector | Cloudflare WAF Debugger", 
+  description = "Free online JA4, JA4H, and TLS Client Hello fingerprint inspector. Test Python, Go, Rust, curl, and browser signatures to debug Cloudflare 403 blocks and bot management." 
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+		
+		<!-- Custom Ja4 Favicon & Icon Meta Tags -->
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/favicon.svg" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon.svg" />
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon.svg" />
+
+		<meta name="generator" content={Astro.generator} />
+		
+		<!-- SEO Meta Tags -->
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="keywords" content="ja4 fingerprint, check ja4 online, tls fingerprint inspector, cloudflare bot debugger, ja3 to ja4, curl ja4 test, python tls fingerprint, bypass cloudflare 403" />
+		<link rel="canonical" href="https://ja4checker.com" />
+		
+		<!-- OpenGraph / Social -->
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://ja4checker.com/" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content="https://ja4checker.com/og-image.png" />
+		
+		<!-- Twitter -->
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+
+		<!-- Google Fonts -->
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+		<!-- Google AdSense Tag Placeholder -->
+		<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+		<!-- JSON-LD Structured Schema for Search Engines -->
+		<script type="application/ld+json">
+		{
+		  "@context": "https://schema.org",
+		  "@type": "SoftwareApplication",
+		  "name": "JA4 TLS Fingerprint Inspector",
+		  "operatingSystem": "All",
+		  "applicationCategory": "DeveloperApplication",
+		  "offers": {
+		    "@type": "Offer",
+		    "price": "0",
+		    "priceCurrency": "USD"
+		  },
+		  "description": "Free web tool and API microservice to inspect TLS Client Hello signatures, JA4/JA4H strings, and debug bot detection blocks."
+		}
+		</script>
+
+		<style is:global>
+			:root {
+				--bg-dark: #090d16;
+				--bg-card: rgba(22, 29, 44, 0.75);
+				--border-card: rgba(255, 255, 255, 0.08);
+				--accent-cyan: #06b6d4;
+				--accent-cyan-glow: rgba(6, 182, 212, 0.25);
+				--accent-emerald: #10b981;
+				--accent-amber: #f59e0b;
+				--accent-rose: #f43f5e;
+				--text-main: #f3f4f6;
+				--text-muted: #9ca3af;
+				--font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+				--font-mono: 'JetBrains Mono', monospace;
+			}
+
+			html {
+				scroll-behavior: smooth;
+			}
+
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			body {
+				background-color: var(--bg-dark);
+				color: var(--text-main);
+				font-family: var(--font-sans);
+				line-height: 1.6;
+				min-height: 100vh;
+				background-image: 
+					radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+					radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
+				overflow-x: hidden;
+			}
+
+			a {
+				color: var(--accent-cyan);
+				text-decoration: none;
+				transition: all 0.2s ease;
+			}
+			a:hover {
+				color: #38bdf8;
+			}
+
+			code, pre {
+				font-family: var(--font-mono);
+			}
+
+			.container {
+				max-width: 1140px;
+				margin: 0 auto;
+				padding: 0 1.25rem;
+			}
+
+			/* Glassmorphism Card Style */
+			.glass-card {
+				background: var(--bg-card);
+				backdrop-filter: blur(12px);
+				-webkit-backdrop-filter: blur(12px);
+				border: 1px solid var(--border-card);
+				border-radius: 16px;
+				padding: 1.75rem;
+				box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+			}
+
+			.btn-primary {
+				background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+				color: #ffffff;
+				font-weight: 600;
+				padding: 0.65rem 1.25rem;
+				border-radius: 8px;
+				border: none;
+				cursor: pointer;
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				transition: all 0.2s ease;
+				box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+			}
+			.btn-primary:hover {
+				transform: translateY(-1px);
+				box-shadow: 0 6px 20px rgba(6, 182, 212, 0.5);
+			}
+
+			.btn-secondary {
+				background: rgba(255, 255, 255, 0.06);
+				color: var(--text-main);
+				font-weight: 500;
+				padding: 0.65rem 1.25rem;
+				border-radius: 8px;
+				border: 1px solid var(--border-card);
+				cursor: pointer;
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				transition: all 0.2s ease;
+			}
+			.btn-secondary:hover {
+				background: rgba(255, 255, 255, 0.12);
+				border-color: rgba(255, 255, 255, 0.2);
+			}
+
+			.badge {
+				display: inline-flex;
+				align-items: center;
+				padding: 0.25rem 0.65rem;
+				border-radius: 9999px;
+				font-size: 0.75rem;
+				font-weight: 600;
+				text-transform: uppercase;
+				letter-spacing: 0.05em;
+			}
+			.badge-cyan {
+				background: rgba(6, 182, 212, 0.15);
+				color: #38bdf8;
+				border: 1px solid rgba(6, 182, 212, 0.3);
+			}
+			.badge-emerald {
+				background: rgba(16, 185, 129, 0.15);
+				color: #34d399;
+				border: 1px solid rgba(16, 185, 129, 0.3);
+			}
+			.badge-amber {
+				background: rgba(245, 158, 11, 0.15);
+				color: #fbbf24;
+				border: 1px solid rgba(245, 158, 11, 0.3);
+			}
+			.badge-rose {
+				background: rgba(244, 63, 94, 0.15);
+				color: #fb7185;
+				border: 1px solid rgba(244, 63, 94, 0.3);
+			}
+
+			@media (max-width: 640px) {
+				.glass-card {
+					padding: 1.25rem;
+					border-radius: 12px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>
