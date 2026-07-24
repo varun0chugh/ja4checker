@@ -6,88 +6,373 @@
 		<div class="section-title-group">
 			<span class="section-badge">DEVELOPER REST API & TERMINAL CLI</span>
 			<h2 class="section-title">Query JA4 via Terminal & Code</h2>
-			<p class="section-subtitle">Headless microservice endpoints returning raw plaintext or JSON for terminal scripts, CI/CD pipelines, and HTTP clients.</p>
+			<p class="section-subtitle">11 headless microservice endpoints returning raw plaintext or JSON. Works instantly from any terminal, CI/CD pipeline, or HTTP client.</p>
 		</div>
 
-		<div class="api-grid">
-			<!-- API Item 1 -->
-			<div class="api-card">
-				<div class="api-header">
-					<span class="http-method method-get">GET</span>
-					<code class="api-endpoint">/api/ja4</code>
-					<span class="response-type">Text (Plaintext Hash)</span>
-				</div>
-				<p class="api-desc">Returns the raw 36-character JA4 fingerprint string for the active connection.</p>
-				<div class="code-box">
-					<div class="code-box-header">
-						<span>TERMINAL COMMAND</span>
-						<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/ja4'); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
-					</div>
-					<pre class="code-content"><code>curl -s https://ja4checker.com/api/ja4</code></pre>
+		<!-- Category: Quick Identity -->
+		<div class="api-category">
+			<div class="category-header">
+				<span class="category-icon">🌐</span>
+				<div>
+					<h3 class="category-title">Network Identity & IP</h3>
+					<p class="category-desc">Instantly check your public IP, geolocation, ASN, and full network identity.</p>
 				</div>
 			</div>
-
-			<!-- API Item 2 -->
-			<div class="api-card">
-				<div class="api-header">
-					<span class="http-method method-get">GET</span>
-					<code class="api-endpoint">/api/json</code>
-					<span class="response-type">JSON Object</span>
-				</div>
-				<p class="api-desc">Returns full structured JSON including JA4, JA4H, JA4T, browser similarity scores, and bot risk signals.</p>
-				<div class="code-box">
-					<div class="code-box-header">
-						<span>TERMINAL COMMAND</span>
-						<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/json'); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+			<div class="api-grid">
+				<div class="api-card">
+					<div class="api-header">
+						<span class="http-method method-get">GET</span>
+						<code class="api-endpoint">/api/ip</code>
+						<span class="response-type">Plaintext</span>
 					</div>
-					<pre class="code-content"><code>curl -s https://ja4checker.com/api/json</code></pre>
-				</div>
-			</div>
-
-			<!-- API Item 3 -->
-			<div class="api-card">
-				<div class="api-header">
-					<span class="http-method method-get">GET</span>
-					<code class="api-endpoint">/api/inspect</code>
-					<span class="response-type">CLI Text Report</span>
-				</div>
-				<p class="api-desc">Returns a formatted ASCII diagnostic report ideal for terminal debugging and shell logging.</p>
-				<div class="code-box">
-					<div class="code-box-header">
-						<span>TERMINAL COMMAND</span>
-						<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/inspect'); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+					<p class="api-desc">Returns your public IP address. Drop-in replacement for ifconfig.me.</p>
+					<div class="code-box">
+						<div class="code-box-header">
+							<span>COPY & PASTE</span>
+							<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/ip'); this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+						</div>
+						<pre class="code-content"><code>curl -s https://ja4checker.com/api/ip</code></pre>
 					</div>
-					<pre class="code-content"><code>curl -s https://ja4checker.com/api/inspect</code></pre>
+					<div class="example-response">
+						<span class="response-label">RESPONSE:</span>
+						<code class="response-sample">203.0.113.42</code>
+					</div>
+				</div>
+
+				<div class="api-card">
+					<div class="api-header">
+						<span class="http-method method-get">GET</span>
+						<code class="api-endpoint">/api/whoami</code>
+						<span class="response-type">JSON</span>
+					</div>
+					<p class="api-desc">Full network identity: IP, geolocation, ASN, TLS version, JA4 fingerprint, and bot risk — all in one call.</p>
+					<div class="code-box">
+						<div class="code-box-header">
+							<span>COPY & PASTE</span>
+							<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/whoami | jq .'); this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+						</div>
+						<pre class="code-content"><code>curl -s https://ja4checker.com/api/whoami | jq .</code></pre>
+					</div>
+					<div class="example-response">
+						<span class="response-label">RETURNS:</span>
+						<code class="response-sample" set:html="'{ ip, country, city, asn, tls_version, ja4, bot_risk_score ... }'"></code>
+					</div>
 				</div>
 			</div>
 		</div>
+
+		<!-- Category: TLS & JA4 Fingerprint -->
+		<div class="api-category">
+			<div class="category-header">
+				<span class="category-icon">🔒</span>
+				<div>
+					<h3 class="category-title">TLS & JA4 Fingerprint</h3>
+					<p class="category-desc">Inspect your TLS Client Hello handshake, decode JA4 hashes, and identify your TLS library.</p>
+				</div>
+			</div>
+			<div class="api-grid">
+				<div class="api-card">
+					<div class="api-header">
+						<span class="http-method method-get">GET</span>
+						<code class="api-endpoint">/api/ja4</code>
+						<span class="response-type">Plaintext</span>
+					</div>
+					<p class="api-desc">Returns the raw 36-character JA4 fingerprint string for your active TLS connection.</p>
+					<div class="code-box">
+						<div class="code-box-header">
+							<span>COPY & PASTE</span>
+							<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/ja4'); this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+						</div>
+						<pre class="code-content"><code>curl -s https://ja4checker.com/api/ja4</code></pre>
+					</div>
+					<div class="example-response">
+						<span class="response-label">RESPONSE:</span>
+						<code class="response-sample">t13d1516h2_8daaf6152771_000000000000</code>
+					</div>
+				</div>
+
+				<div class="api-card">
+					<div class="api-header">
+						<span class="http-method method-get">GET</span>
+						<code class="api-endpoint">/api/tls</code>
+						<span class="response-type">JSON</span>
+					</div>
+					<p class="api-desc">Deep TLS inspector: cipher suite, ALPN, GREASE detection, JA4 section breakdown, and TLS library identification.</p>
+					<div class="code-box">
+						<div class="code-box-header">
+							<span>COPY & PASTE</span>
+							<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/tls | jq .'); this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+						</div>
+						<pre class="code-content"><code>curl -s https://ja4checker.com/api/tls | jq .</code></pre>
+					</div>
+					<div class="example-response">
+						<span class="response-label">RETURNS:</span>
+						<code class="response-sample" set:html="'{ tls_version, tls_cipher, ja4_decoded, library_details ... }'"></code>
+					</div>
+				</div>
+
+				<div class="api-card">
+					<div class="api-header">
+						<span class="http-method method-get">GET</span>
+						<code class="api-endpoint">/api/json</code>
+						<span class="response-type">JSON</span>
+					</div>
+					<p class="api-desc">Full structured JSON with JA4, JA4H, JA4T, browser similarity scores, and bot risk signals.</p>
+					<div class="code-box">
+						<div class="code-box-header">
+							<span>COPY & PASTE</span>
+							<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/json | jq .'); this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+						</div>
+						<pre class="code-content"><code>curl -s https://ja4checker.com/api/json | jq .</code></pre>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Category: Bot Detection & WAF -->
+		<div class="api-category">
+			<div class="category-header">
+				<span class="category-icon">🤖</span>
+				<div>
+					<h3 class="category-title">Bot Detection & WAF Analysis</h3>
+					<p class="category-desc">Check if your script will get blocked by Cloudflare and get actionable fix recommendations.</p>
+				</div>
+			</div>
+			<div class="api-grid">
+				<div class="api-card">
+					<div class="api-header">
+						<span class="http-method method-get">GET</span>
+						<code class="api-endpoint">/api/score</code>
+						<span class="response-type">JSON</span>
+					</div>
+					<p class="api-desc">"Am I a Bot?" — Returns PASS/BLOCKED verdict, risk score, detailed reasons, and language-specific fix recommendations.</p>
+					<div class="code-box">
+						<div class="code-box-header">
+							<span>COPY & PASTE</span>
+							<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/score | jq .'); this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+						</div>
+						<pre class="code-content"><code>curl -s https://ja4checker.com/api/score | jq .</code></pre>
+					</div>
+					<div class="example-response">
+						<span class="response-label">RETURNS:</span>
+						<code class="response-sample" set:html="'{ verdict: &quot;BLOCKED&quot;, risk_score: 72, reasons: [...], recommendations: [...] }'"></code>
+					</div>
+				</div>
+
+				<div class="api-card">
+					<div class="api-header">
+						<span class="http-method method-get">GET</span>
+						<code class="api-endpoint">/api/inspect</code>
+						<span class="response-type">Plaintext</span>
+					</div>
+					<p class="api-desc">Formatted ASCII diagnostic report for terminal debugging, shell logging, and CI/CD output.</p>
+					<div class="code-box">
+						<div class="code-box-header">
+							<span>COPY & PASTE</span>
+							<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/inspect'); this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+						</div>
+						<pre class="code-content"><code>curl -s https://ja4checker.com/api/inspect</code></pre>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Category: HTTP Headers -->
+		<div class="api-category">
+			<div class="category-header">
+				<span class="category-icon">📋</span>
+				<div>
+					<h3 class="category-title">HTTP Header Inspector</h3>
+					<p class="category-desc">Echo all request headers with security analysis. Debug proxy chains, CDN routing, and missing browser headers.</p>
+				</div>
+			</div>
+			<div class="api-grid grid-single">
+				<div class="api-card">
+					<div class="api-header">
+						<span class="http-method method-get">GET</span>
+						<code class="api-endpoint">/api/headers</code>
+						<span class="response-type">JSON</span>
+					</div>
+					<p class="api-desc">Returns all HTTP headers your client sends, header ordering, missing browser headers, proxy chain detection, and sensitive header warnings.</p>
+					<div class="code-box">
+						<div class="code-box-header">
+							<span>COPY & PASTE</span>
+							<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/headers | jq .'); this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+						</div>
+						<pre class="code-content"><code>curl -s https://ja4checker.com/api/headers | jq .</code></pre>
+					</div>
+					<div class="example-response">
+						<span class="response-label">RETURNS:</span>
+						<code class="response-sample" set:html="'{ headers, header_count, header_order, missing_browser_headers, security_analysis }'"></code>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Category: DNS Lookup -->
+		<div class="api-category">
+			<div class="category-header">
+				<span class="category-icon">🔍</span>
+				<div>
+					<h3 class="category-title">DNS Lookup from Cloudflare Edge</h3>
+					<p class="category-desc">Resolve any domain via Cloudflare DNS (1.1.1.1). Returns A, AAAA, NS, MX, TXT, CNAME records with Cloudflare detection.</p>
+				</div>
+			</div>
+			<div class="api-grid grid-single">
+				<div class="api-card">
+					<div class="api-header">
+						<span class="http-method method-get">GET</span>
+						<code class="api-endpoint" set:html="'/api/dns/{domain}'"></code>
+						<span class="response-type">JSON</span>
+					</div>
+					<p class="api-desc">Full DNS resolution: A, AAAA, NS, MX, TXT, CNAME records, TTL, Cloudflare proxy detection, and DNS provider identification.</p>
+					<div class="code-box">
+						<div class="code-box-header">
+							<span>COPY & PASTE</span>
+							<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/dns/google.com | jq .'); this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+						</div>
+						<pre class="code-content"><code>curl -s https://ja4checker.com/api/dns/google.com | jq .</code></pre>
+					</div>
+					<div class="example-response">
+						<span class="response-label">RETURNS:</span>
+						<code class="response-sample" set:html="'{ domain, records: { A, AAAA, NS, MX, TXT }, is_cloudflare_proxied, query_time_ms }'"></code>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Category: Compare & Database -->
+		<div class="api-category">
+			<div class="category-header">
+				<span class="category-icon">🔄</span>
+				<div>
+					<h3 class="category-title">Compare & Database</h3>
+					<p class="category-desc">Compare two client fingerprints or search the JA4 signature database.</p>
+				</div>
+			</div>
+			<div class="api-grid">
+				<div class="api-card">
+					<div class="api-header">
+						<span class="http-method method-get">GET</span>
+						<code class="api-endpoint">/api/compare</code>
+						<span class="response-type">JSON</span>
+					</div>
+					<p class="api-desc">Side-by-side diff of two client presets. Compare Chrome vs Python, Firefox vs cURL, etc.</p>
+					<div class="code-box">
+						<div class="code-box-header">
+							<span>COPY &amp; PASTE</span>
+							<button type="button" class="copy-code-btn" data-cmd="compare">Copy</button>
+						</div>
+						<pre class="code-content"><code set:html={`curl -s "https://ja4checker.com/api/compare?a=chrome-139-mac&amp;b=python-requests" | jq .`}></code></pre>
+					</div>
+				</div>
+
+				<div class="api-card">
+					<div class="api-header">
+						<span class="http-method method-get">GET</span>
+						<code class="api-endpoint">/api/db</code>
+						<span class="response-type">JSON</span>
+					</div>
+					<p class="api-desc">Search the JA4 fingerprint database by browser name, engine, or category.</p>
+					<div class="code-box">
+						<div class="code-box-header">
+							<span>COPY &amp; PASTE</span>
+							<button type="button" class="copy-code-btn" data-cmd="db">Copy</button>
+						</div>
+						<pre class="code-content"><code set:html={`curl -s "https://ja4checker.com/api/db?q=chrome" | jq .`}></code></pre>
+					</div>
+				</div>
+			</div>
+		</div>
+
 	</div>
 </section>
+
+<script is:inline>
+	document.addEventListener('DOMContentLoaded', () => {
+		const cmdMap = {
+			compare: 'curl -s "https://ja4checker.com/api/compare?a=chrome-139-mac&b=python-requests" | jq .',
+			db: 'curl -s "https://ja4checker.com/api/db?q=chrome" | jq .'
+		};
+		document.querySelectorAll('.copy-code-btn[data-cmd]').forEach(btn => {
+			btn.addEventListener('click', () => {
+				const cmd = cmdMap[btn.getAttribute('data-cmd')];
+				if (cmd) {
+					navigator.clipboard.writeText(cmd);
+					btn.textContent = '✓ Copied';
+					setTimeout(() => btn.textContent = 'Copy', 2000);
+				}
+			});
+		});
+	});
+</script>
 
 <style>
 	.cli-docs-section { margin: 2.5rem 0; }
 
+	.api-category {
+		margin-bottom: 2rem;
+		padding-bottom: 2rem;
+		border-bottom: 1px solid var(--border-card);
+	}
+
+	.api-category:last-child {
+		margin-bottom: 0;
+		padding-bottom: 0;
+		border-bottom: none;
+	}
+
+	.category-header {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.75rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.category-icon {
+		font-size: 1.5rem;
+		line-height: 1;
+		flex-shrink: 0;
+		margin-top: 0.1rem;
+	}
+
+	.category-title {
+		font-size: 1.05rem;
+		font-weight: 800;
+		color: #ffffff;
+		margin-bottom: 0.15rem;
+	}
+
+	.category-desc {
+		font-size: 0.82rem;
+		color: var(--text-secondary);
+		line-height: 1.4;
+	}
+
 	.api-grid {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 1.25rem;
+		grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+		gap: 1rem;
+	}
+
+	.grid-single {
+		grid-template-columns: 1fr;
 	}
 
 	.api-card {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-card);
 		border-radius: 10px;
-		padding: 1.25rem;
+		padding: 1.15rem;
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
+		gap: 0.65rem;
 	}
 
 	.api-header {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		margin-bottom: 0.75rem;
 		flex-wrap: wrap;
 	}
 
@@ -97,6 +382,7 @@
 		font-weight: 800;
 		padding: 0.2rem 0.45rem;
 		border-radius: 4px;
+		flex-shrink: 0;
 	}
 
 	.method-get { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
@@ -106,19 +392,25 @@
 		font-size: 0.88rem;
 		font-weight: 700;
 		color: #ffffff;
+		word-break: break-all;
 	}
 
 	.response-type {
-		font-size: 0.7rem;
+		font-size: 0.68rem;
+		font-weight: 600;
 		color: var(--text-muted);
 		margin-left: auto;
+		background: rgba(255, 255, 255, 0.04);
+		padding: 0.15rem 0.45rem;
+		border-radius: 4px;
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		flex-shrink: 0;
 	}
 
 	.api-desc {
-		font-size: 0.82rem;
+		font-size: 0.8rem;
 		color: var(--text-secondary);
-		line-height: 1.5;
-		margin-bottom: 1rem;
+		line-height: 1.45;
 	}
 
 	.code-box {
@@ -130,14 +422,16 @@
 
 	.code-box-header {
 		background: rgba(255, 255, 255, 0.03);
-		padding: 0.4rem 0.75rem;
+		padding: 0.35rem 0.75rem;
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.65rem;
+		font-weight: 700;
 		color: var(--text-muted);
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
 		border-bottom: 1px solid var(--border-card);
+		letter-spacing: 0.04em;
 	}
 
 	.copy-code-btn {
@@ -148,10 +442,13 @@
 		font-size: 0.68rem;
 		font-weight: 700;
 		cursor: pointer;
+		padding: 0.1rem 0.3rem;
 	}
 
+	.copy-code-btn:hover { opacity: 0.8; }
+
 	.code-content {
-		padding: 0.65rem 0.75rem;
+		padding: 0.6rem 0.75rem;
 		font-size: 0.78rem;
 		color: #38bdf8;
 		word-break: break-all;
@@ -159,7 +456,30 @@
 		overflow-x: auto;
 	}
 
-	@media (max-width: 1024px) {
+	.example-response {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+
+	.response-label {
+		font-family: var(--font-mono);
+		font-size: 0.65rem;
+		font-weight: 700;
+		color: var(--text-muted);
+		letter-spacing: 0.04em;
+		flex-shrink: 0;
+	}
+
+	.response-sample {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: #6ee7b7;
+		word-break: break-all;
+	}
+
+	@media (max-width: 768px) {
 		.api-grid { grid-template-columns: 1fr; }
 	}
 </style>
