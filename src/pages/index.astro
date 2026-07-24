@@ -2,10 +2,10 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import HeroInspector from '../components/HeroInspector.astro';
+import ApiCurlDocs from '../components/ApiCurlDocs.astro';
+import ClientExamples from '../components/ClientExamples.astro';
 import CompareTool from '../components/CompareTool.astro';
 import JA4Simulator from '../components/JA4Simulator.astro';
-import ClientExamples from '../components/ClientExamples.astro';
-import ApiCurlDocs from '../components/ApiCurlDocs.astro';
 import FaqSection from '../components/FaqSection.astro';
 import AdBanner from '../components/AdBanner.astro';
 import Footer from '../components/Footer.astro';
@@ -21,26 +21,26 @@ import Footer from '../components/Footer.astro';
 		<!-- Top Ad Banner -->
 		<AdBanner slotId="top-leaderboard-01" format="leaderboard" />
 
-		<!-- Feature 1 - 5, 7, 8, 9: Master Hero Inspector -->
+		<!-- Priority 1: Master Active Client Connection Report & TLS Specs -->
 		<HeroInspector />
+
+		<!-- Priority 2: Terminal CLI & Developer API Documentation -->
+		<ApiCurlDocs />
 
 		<!-- Mid Ad Banner -->
 		<AdBanner slotId="mid-content-02" format="card" />
 
-		<!-- Feature 6: Side-by-Side Fingerprint Comparison Tool -->
-		<CompareTool />
-
-		<!-- Features 13 & 14: Searchable Fingerprint Database & Playground -->
-		<JA4Simulator />
-
-		<!-- Features 12 & 15: Client Examples & API Integration Snippets -->
+		<!-- Priority 3: Client Library Signatures & Stealth Code Snippets -->
 		<ClientExamples />
 
-		<!-- Microservice Use Case & FAQ Section -->
-		<FaqSection />
+		<!-- Priority 4: Side-by-Side Fingerprint Comparison Tool -->
+		<CompareTool />
 
-		<!-- CLI & Developer API Documentation -->
-		<ApiCurlDocs />
+		<!-- Priority 5: Searchable Fingerprint Database & Interactive Playground -->
+		<JA4Simulator />
+
+		<!-- Priority 6: Microservice Purpose & FAQ Section (At Bottom) -->
+		<FaqSection />
 
 		<!-- Bottom Ad Banner -->
 		<AdBanner slotId="bottom-banner-03" format="leaderboard" />
