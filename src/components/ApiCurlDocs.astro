@@ -1,179 +1,165 @@
 ---
 ---
-<section id="cli-api" class="api-section">
+
+<section id="cli-api" class="cli-docs-section">
 	<div class="glass-card">
 		<div class="section-title-group">
-			<span class="section-badge">DEVELOPER API & CLI</span>
+			<span class="section-badge">DEVELOPER REST API & TERMINAL CLI</span>
 			<h2 class="section-title">Query JA4 via Terminal & Code</h2>
-			<p class="section-subtitle">Use our ultra-fast microservice endpoints inside curl, Python, Go, or Rust scripts.</p>
+			<p class="section-subtitle">Headless microservice endpoints returning raw plaintext or JSON for terminal scripts, CI/CD pipelines, and HTTP clients.</p>
 		</div>
 
 		<div class="api-grid">
-			<!-- CLI Terminal Box 1 -->
-			<div class="code-box">
-				<div class="box-header">
-					<span class="box-title">Instant Plaintext JA4 String</span>
-					<button class="copy-code-btn" data-code="curl -s https://ja4checker.com/api/ja4">Copy</button>
+			<!-- API Item 1 -->
+			<div class="api-card">
+				<div class="api-header">
+					<span class="http-method method-get">GET</span>
+					<code class="api-endpoint">/api/ja4</code>
+					<span class="response-type">Text (Plaintext Hash)</span>
 				</div>
-				<pre><code>curl -s https://ja4checker.com/api/ja4</code></pre>
-				<div class="box-output">
-					<span class="output-label">Sample Output:</span>
-					<code>t13d1516h2_8daaf6152771_000000000000</code>
-				</div>
-			</div>
-
-			<!-- CLI Terminal Box 2 -->
-			<div class="code-box">
-				<div class="box-header">
-					<span class="box-title">Full JSON Fingerprint Analysis</span>
-					<button class="copy-code-btn" data-code="curl -s https://ja4checker.com/api/json">Copy</button>
-				</div>
-				<pre><code>curl -s https://ja4checker.com/api/json | jq</code></pre>
-				<div class="box-output">
-					<span class="output-label">Sample Output:</span>
-					<code>&#123; "ja4": "t13d15...", "risk_score": 45, "alpn": "h2" &#125;</code>
+				<p class="api-desc">Returns the raw 36-character JA4 fingerprint string for the active connection.</p>
+				<div class="code-box">
+					<div class="code-box-header">
+						<span>TERMINAL COMMAND</span>
+						<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/ja4'); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+					</div>
+					<pre class="code-content"><code>curl -s https://ja4checker.com/api/ja4</code></pre>
 				</div>
 			</div>
 
-			<!-- CLI Terminal Box 3 -->
-			<div class="code-box full-width">
-				<div class="box-header">
-					<span class="box-title">Python Stealth Client Test (curl_cffi vs requests)</span>
-					<button class="copy-code-btn" data-code="import requests; print(requests.get('https://ja4checker.com/api/inspect').text)">Copy</button>
+			<!-- API Item 2 -->
+			<div class="api-card">
+				<div class="api-header">
+					<span class="http-method method-get">GET</span>
+					<code class="api-endpoint">/api/json</code>
+					<span class="response-type">JSON Object</span>
 				</div>
-				<pre><code>import requests
-# Inspect python-requests signature (Gets flagged by WAF)
-r = requests.get('https://ja4checker.com/api/inspect')
-print(r.text)
+				<p class="api-desc">Returns full structured JSON including JA4, JA4H, JA4T, browser similarity scores, and bot risk signals.</p>
+				<div class="code-box">
+					<div class="code-box-header">
+						<span>TERMINAL COMMAND</span>
+						<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/json'); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+					</div>
+					<pre class="code-content"><code>curl -s https://ja4checker.com/api/json</code></pre>
+				</div>
+			</div>
 
-# Test with curl_cffi (Bypasses WAF by spoofing Chrome JA4)
-from curl_cffi import requests as c_requests
-r_stealth = c_requests.get('https://ja4checker.com/api/inspect', impersonate="chrome120")
-print(r_stealth.text)</code></pre>
+			<!-- API Item 3 -->
+			<div class="api-card">
+				<div class="api-header">
+					<span class="http-method method-get">GET</span>
+					<code class="api-endpoint">/api/inspect</code>
+					<span class="response-type">CLI Text Report</span>
+				</div>
+				<p class="api-desc">Returns a formatted ASCII diagnostic report ideal for terminal debugging and shell logging.</p>
+				<div class="code-box">
+					<div class="code-box-header">
+						<span>TERMINAL COMMAND</span>
+						<button type="button" class="copy-code-btn" onclick="navigator.clipboard.writeText('curl -s https://ja4checker.com/api/inspect'); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000);">Copy</button>
+					</div>
+					<pre class="code-content"><code>curl -s https://ja4checker.com/api/inspect</code></pre>
+				</div>
 			</div>
 		</div>
 	</div>
 </section>
 
-<script>
-	const copyBtns = document.querySelectorAll('.copy-code-btn');
-	copyBtns.forEach(btn => {
-		btn.addEventListener('click', () => {
-			const code = btn.getAttribute('data-code');
-			if (code) {
-				navigator.clipboard.writeText(code).then(() => {
-					btn.textContent = 'Copied!';
-					setTimeout(() => btn.textContent = 'Copy', 2000);
-				});
-			}
-		});
-	});
-</script>
-
 <style>
-	.api-section {
-		margin: 2.5rem 0;
+	.cli-docs-section { margin: 2.5rem 0; }
+
+	.api-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1.25rem;
 	}
 
-	.section-title-group {
-		margin-bottom: 2rem;
+	.api-card {
+		background: var(--bg-surface);
+		border: 1px solid var(--border-card);
+		border-radius: 10px;
+		padding: 1.25rem;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
 	}
 
-	.section-badge {
-		font-size: 0.7rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		color: var(--accent-cyan);
-		margin-bottom: 0.35rem;
-		display: block;
+	.api-header {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.75rem;
+		flex-wrap: wrap;
 	}
 
-	.section-title {
-		font-size: 1.75rem;
+	.http-method {
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 800;
+		padding: 0.2rem 0.45rem;
+		border-radius: 4px;
+	}
+
+	.method-get { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+	.api-endpoint {
+		font-family: var(--font-mono);
+		font-size: 0.88rem;
 		font-weight: 700;
 		color: #ffffff;
 	}
 
-	.section-subtitle {
-		font-size: 0.95rem;
+	.response-type {
+		font-size: 0.7rem;
 		color: var(--text-muted);
+		margin-left: auto;
 	}
 
-	.api-grid {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 1.5rem;
+	.api-desc {
+		font-size: 0.82rem;
+		color: var(--text-secondary);
+		line-height: 1.5;
+		margin-bottom: 1rem;
 	}
 
 	.code-box {
-		background: rgba(9, 13, 22, 0.85);
+		background: #090a0f;
 		border: 1px solid var(--border-card);
-		border-radius: 12px;
-		padding: 1.25rem;
+		border-radius: 6px;
+		overflow: hidden;
 	}
 
-	.code-box.full-width {
-		grid-column: span 2;
-	}
-
-	.box-header {
+	.code-box-header {
+		background: rgba(255, 255, 255, 0.03);
+		padding: 0.4rem 0.75rem;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		color: var(--text-muted);
 		display: flex;
-		align-items: center;
 		justify-content: space-between;
-		margin-bottom: 0.75rem;
-	}
-
-	.box-title {
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--text-main);
+		align-items: center;
+		border-bottom: 1px solid var(--border-card);
 	}
 
 	.copy-code-btn {
-		background: rgba(255, 255, 255, 0.06);
-		border: 1px solid var(--border-card);
-		color: var(--text-muted);
-		padding: 0.25rem 0.65rem;
-		border-radius: 6px;
-		font-size: 0.75rem;
-		font-weight: 600;
-		cursor: pointer;
-		transition: all 0.2s ease;
-	}
-
-	.copy-code-btn:hover {
-		background: rgba(6, 182, 212, 0.2);
+		background: transparent;
+		border: none;
 		color: var(--accent-cyan);
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 700;
+		cursor: pointer;
 	}
 
-	pre {
-		background: rgba(0, 0, 0, 0.4);
-		padding: 0.85rem;
-		border-radius: 8px;
-		border: 1px solid rgba(255, 255, 255, 0.05);
-		overflow-x: auto;
-		margin-bottom: 0.75rem;
-	}
-
-	code {
-		font-size: 0.85rem;
-		color: #38bdf8;
-	}
-
-	.box-output {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
+	.code-content {
+		padding: 0.65rem 0.75rem;
 		font-size: 0.78rem;
-		color: var(--text-muted);
+		color: #38bdf8;
+		word-break: break-all;
+		white-space: pre-wrap;
+		overflow-x: auto;
 	}
 
-	.output-label {
-		font-weight: 600;
-	}
-
-	@media (max-width: 768px) {
+	@media (max-width: 1024px) {
 		.api-grid { grid-template-columns: 1fr; }
-		.code-box.full-width { grid-column: span 1; }
 	}
 </style>
