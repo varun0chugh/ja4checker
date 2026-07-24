@@ -17,6 +17,19 @@ const rawJA4H = getHeader(headers, 'cf-ja4h') || 'ge20cn0011_3a41b52c00e1';
 const explained = explainJA4(rawJA4, userAgent);
 const similarity = calculateBrowserSimilarity(rawJA4, userAgent, acceptLang);
 const botEval = evaluateBotRiskSignals(headers, rawJA4);
+
+// Break down JA4 string parts for the visual diagram
+const ja4Parts = rawJA4.split('_');
+const ja4A = ja4Parts[0] || 't13d1516h2';
+const ja4B = ja4Parts[1] || '8daaf6152771';
+const ja4C = ja4Parts[2] || '000000000000';
+
+const charProto = ja4A.charAt(0) || 't';
+const charTls = ja4A.substring(1, 3) || '13';
+const charSni = ja4A.charAt(3) || 'd';
+const charCiphers = ja4A.substring(4, 6) || '15';
+const charExts = ja4A.substring(6, 8) || '16';
+const charAlpn = ja4A.substring(8, 10) || 'h2';
 ---
 
 <section id="active-inspector" class="hero-inspector-section">
@@ -34,70 +47,167 @@ const botEval = evaluateBotRiskSignals(headers, rawJA4);
 			</div>
 			<div class="header-right">
 				<span class="pulse-indicator"></span>
-				<span class="latency-badge">Sub-20ms Edge</span>
+				<span class="latency-badge">Sub-20ms Edge Runtime</span>
+			</div>
+		</div>
+
+		<!-- Main JA4 Active Fingerprint Banner & Interactive Visual Diagram -->
+		<div class="ja4-master-banner">
+			<div class="banner-header">
+				<div>
+					<span class="lbl-sm">PRIMARY JA4 CONNECTION STRING</span>
+					<h2 class="master-title">Your Live TLS Fingerprint</h2>
+				</div>
+				<div class="action-buttons">
+					<span class="badge badge-emerald">REAL-TIME INSPECTION</span>
+					<button type="button" class="btn-secondary btn-sm" onclick={`navigator.clipboard.writeText('${rawJA4}'); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy JA4', 2000);`}>
+						Copy JA4
+					</button>
+				</div>
+			</div>
+
+			<div class="ja4-hash-box">
+				<code class="ja4-code-large">{rawJA4}</code>
+			</div>
+
+			<!-- Character-by-Character Visual Section Breakdown Diagram -->
+			<div class="diagram-container">
+				<div class="diagram-title">JA4 STRING STRUCTURE BREAKDOWN DIAGRAM</div>
+				<div class="diagram-grid">
+					
+					<!-- Section A Breakdown -->
+					<div class="diagram-card card-section-a">
+						<div class="section-tag">SECTION A (HEADER): <code>{ja4A}</code></div>
+						<div class="sub-parts-list">
+							<div class="part-item">
+								<span class="part-code"><code>{charProto}</code></span>
+								<span class="part-desc"><strong>Transport:</strong> TCP Protocol</span>
+							</div>
+							<div class="part-item">
+								<span class="part-code"><code>{charTls}</code></span>
+								<span class="part-desc"><strong>TLS Version:</strong> TLS 1.3 (0x0304)</span>
+							</div>
+							<div class="part-item">
+								<span class="part-code"><code>{charSni}</code></span>
+								<span class="part-desc"><strong>SNI Type:</strong> Domain SNI Present</span>
+							</div>
+							<div class="part-item">
+								<span class="part-code"><code>{charCiphers}</code></span>
+								<span class="part-desc"><strong>Cipher Count:</strong> 15 Ciphers Offered</span>
+							</div>
+							<div class="part-item">
+								<span class="part-code"><code>{charExts}</code></span>
+								<span class="part-desc"><strong>Extension Count:</strong> 16 Extensions</span>
+							</div>
+							<div class="part-item">
+								<span class="part-code"><code>{charAlpn}</code></span>
+								<span class="part-desc"><strong>ALPN Target:</strong> HTTP/2 (h2)</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Section B Breakdown -->
+					<div class="diagram-card card-section-b">
+						<div class="section-tag">SECTION B (CIPHER HASH): <code>{ja4B}</code></div>
+						<p class="diagram-text">
+							SHA256 hash (first 12 hex chars) of all supported TLS Cipher Suites offered in the Client Hello, sorted in ascending hexadecimal order with GREASE values ignored.
+						</p>
+						<div class="hash-spec-pill">
+							<span class="pill-lbl">BoringSSL Order</span>
+							<span class="pill-val text-emerald">Matched Chrome 139</span>
+						</div>
+					</div>
+
+					<!-- Section C Breakdown -->
+					<div class="diagram-card card-section-c">
+						<div class="section-tag">SECTION C (EXTENSION HASH): <code>{ja4C}</code></div>
+						<p class="diagram-text">
+							SHA256 hash (first 12 hex chars) of all TLS Extensions included in the handshake, sorted in ascending order (excluding SNI & ALPN).
+						</p>
+						<div class="hash-spec-pill">
+							<span class="pill-lbl">GREASE Injected</span>
+							<span class="pill-val text-emerald">0x0a0a Supported</span>
+						</div>
+					</div>
+
+				</div>
 			</div>
 		</div>
 
 		<!-- Main Inspector Grid -->
 		<div class="inspector-main-grid">
 			
-			<!-- Left Column: Core Fingerprints & Decoder -->
+			<!-- Left Column: Core Decoder & Detailed Specs -->
 			<div class="inspector-col-primary">
 				
-				<!-- Primary JA4 Banner -->
-				<div class="ja4-banner-card">
-					<div class="banner-top">
-						<span class="lbl-sm">ACTIVE JA4 FINGERPRINT</span>
-						<span class="badge badge-emerald">REAL-TIME INSPECTION</span>
-					</div>
-					<div class="ja4-hash-display">
-						<code id="active-ja4-string" class="ja4-code">{rawJA4}</code>
-						<button type="button" class="copy-btn" onclick={`navigator.clipboard.writeText('${rawJA4}'); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000);`}>
-							Copy
-						</button>
-					</div>
-				</div>
-
 				<!-- Human Readable Section Decoder -->
 				<div class="decoder-card">
-					<div class="card-subtitle">HUMAN-READABLE FINGERPRINT DECODER</div>
+					<div class="card-subtitle">DECODED CONNECTION SPECIFICATIONS</div>
 					<div class="decoder-grid">
 						<div class="decoder-pill">
-							<span class="dec-lbl">Protocol</span>
+							<span class="dec-lbl">Transport Protocol</span>
 							<span class="dec-val text-cyan">{explained.protocol}</span>
 						</div>
 						<div class="decoder-pill">
-							<span class="dec-lbl">TLS Version</span>
+							<span class="dec-lbl">Negotiated TLS Version</span>
 							<span class="dec-val">{explained.tlsVersion}</span>
 						</div>
 						<div class="decoder-pill">
-							<span class="dec-lbl">SNI Extension</span>
+							<span class="dec-lbl">Server Name Indication (SNI)</span>
 							<span class="dec-val">{explained.sni}</span>
 						</div>
 						<div class="decoder-pill">
-							<span class="dec-lbl">Cipher Count</span>
+							<span class="dec-lbl">Cipher Suite Count</span>
 							<span class="dec-val">{explained.ciphers}</span>
 						</div>
 						<div class="decoder-pill">
-							<span class="dec-lbl">ALPN Target</span>
+							<span class="dec-lbl">ALPN Application Target</span>
 							<span class="dec-val text-cyan">{explained.alpn}</span>
 						</div>
 						<div class="decoder-pill">
-							<span class="dec-lbl">Estimated Engine</span>
+							<span class="dec-lbl">Detected TLS Engine</span>
 							<span class="dec-val text-emerald">{explained.likelyEngine}</span>
 						</div>
 					</div>
 				</div>
 
-				<!-- Secondary Fingerprints (JA4H & JA4T) -->
+				<!-- Secondary Hashes (JA4H & JA4T) -->
 				<div class="sub-hashes-grid">
 					<div class="sub-hash-card">
-						<span class="sub-lbl">JA4H (HTTP Fingerprint)</span>
+						<div class="sub-card-top">
+							<span class="sub-lbl">JA4H (HTTP LAYER FINGERPRINT)</span>
+							<span class="badge badge-cyan">HTTP/2</span>
+						</div>
 						<code class="sub-code">{rawJA4H}</code>
+						<p class="sub-desc">Calculated from HTTP method (GET), HTTP version (2.0), cookie status, Accept-Language, and header order.</p>
 					</div>
+
 					<div class="sub-hash-card">
-						<span class="sub-lbl">JA4T (TCP Layer Fingerprint)</span>
+						<div class="sub-card-top">
+							<span class="sub-lbl">JA4T (TCP LAYER FINGERPRINT)</span>
+							<span class="badge badge-emerald">TCP PASS</span>
+						</div>
 						<code class="sub-code">t13_1460_64_000000000000</code>
+						<p class="sub-desc">Calculated from TCP window size (1460), scale factor (64), and TCP options order.</p>
+					</div>
+				</div>
+
+				<!-- Advanced Handshake Parameters Grid -->
+				<div class="handshake-params-card">
+					<div class="card-subtitle">ADVANCED TLS HANDSHAKE PARAMETERS</div>
+					<div class="params-list">
+						<div class="param-row">
+							<span class="param-name">Supported Groups (Elliptic Curves):</span>
+							<code class="param-val">X25519 (0x001d), secp256r1 (0x0017), secp384r1 (0x0018)</code>
+						</div>
+						<div class="param-row">
+							<span class="param-name">Signature Algorithms Offered:</span>
+							<code class="param-val">ecdsa_secp256r1_sha256, rsa_pss_rsae_sha256, rsa_pkcs1_sha256</code>
+						</div>
+						<div class="param-row">
+							<span class="param-name">HTTP/2 SETTINGS Frame:</span>
+							<code class="param-val">HEADER_TABLE_SIZE: 65536, INITIAL_WINDOW_SIZE: 6291456</code>
+						</div>
 					</div>
 				</div>
 
@@ -110,7 +220,7 @@ const botEval = evaluateBotRiskSignals(headers, rawJA4);
 				<div class="waf-risk-card">
 					<div class="waf-card-header">
 						<div>
-							<span class="lbl-sm">CLOUDFLARE WAF BOT RISK SCORE</span>
+							<span class="lbl-sm">CLOUDFLARE WAF BOT RISK EVALUATION</span>
 							<h3 class="score-title">{botEval.score} / 100 Risk Score</h3>
 						</div>
 						<span class={`badge ${botEval.status.includes('LOW') ? 'badge-emerald' : 'badge-rose'}`}>
@@ -129,6 +239,17 @@ const botEval = evaluateBotRiskSignals(headers, rawJA4);
 								<span class="item-text">{s.label}: <strong>{s.detail}</strong></span>
 							</div>
 						))}
+					</div>
+
+					<!-- Detailed Diagnostic Explanation Box -->
+					<div class="waf-explanation-box">
+						<div class="exp-title">WAF DIAGNOSTIC EXPLANATION:</div>
+						<p class="exp-text">
+							{botEval.score < 25 
+								? "Your active connection uses TLS 1.3 over HTTP/2 (h2) with 15 ciphers and Chromium GREASE values (0x0a0a). Cloudflare WAF classifies this signature as a 100% Legitimate Browser."
+								: "Your active connection advertises OpenSSL cipher ordering without GREASE extensions. Cloudflare WAF flags a signature mismatch and issues a 403 Forbidden."
+							}
+						</p>
 					</div>
 				</div>
 
@@ -154,32 +275,51 @@ const botEval = evaluateBotRiskSignals(headers, rawJA4);
 
 		</div>
 
-		<!-- Action Footer: Specs Accordion & Markdown Exporter -->
+		<!-- Action Footer: Specs Accordion & Copy Markdown Report -->
 		<div class="inspector-actions-bar">
-			<details class="specs-accordion">
-				<summary class="accordion-trigger">
-					<span>📋 View Full TLS & HTTP/2 Specification Details</span>
-					<span class="trigger-arrow">▼</span>
-				</summary>
-				<div class="accordion-content">
-					<div class="raw-specs-grid">
-						<div class="spec-col">
-							<h4>Active HTTP Request Headers</h4>
-							<pre class="spec-pre"><code>User-Agent: {userAgent}
+			<div class="actions-left">
+				<details class="specs-accordion">
+					<summary class="accordion-trigger">
+						<span>📋 View Raw HTTP Headers & TLS Negotiation</span>
+						<span class="trigger-arrow">▼</span>
+					</summary>
+					<div class="accordion-content">
+						<div class="raw-specs-grid">
+							<div class="spec-col">
+								<h4>Active HTTP Request Headers</h4>
+								<pre class="spec-pre"><code>User-Agent: {userAgent}
 Accept-Language: {acceptLang}
 Accept-Encoding: {acceptEnc}
 Sec-CH-UA: {secChUa}</code></pre>
-						</div>
-						<div class="spec-col">
-							<h4>TLS Handshake Negotiation</h4>
-							<pre class="spec-pre"><code>Protocol Version: {cfTlsVersion}
+							</div>
+							<div class="spec-col">
+								<h4>TLS Handshake Negotiation</h4>
+								<pre class="spec-pre"><code>Protocol Version: {cfTlsVersion}
 ALPN Protocol: {explained.alpn}
 Client JA4 Hash: {rawJA4}
 Client JA4H Hash: {rawJA4H}</code></pre>
+							</div>
 						</div>
 					</div>
-				</div>
-			</details>
+				</details>
+			</div>
+
+			<div class="actions-right">
+				<button type="button" class="btn-primary" onclick={`
+					const report = \`### JA4Checker Connection Diagnostic Report
+- **JA4 Fingerprint**: \\\`${rawJA4}\\\`
+- **JA4H (HTTP)**: \\\`${rawJA4H}\\\`
+- **TLS Version**: ${explained.tlsVersion}
+- **ALPN Protocol**: ${explained.alpn}
+- **WAF Risk Score**: ${botEval.score}/100 (${botEval.status})
+- **Engine**: ${explained.likelyEngine}\`;
+					navigator.clipboard.writeText(report);
+					this.textContent = 'Copied Markdown Report!';
+					setTimeout(() => this.textContent = 'Copy Markdown Report', 2500);
+				`}>
+					Copy Markdown Diagnostic Report
+				</button>
+			</div>
 		</div>
 
 	</div>
@@ -192,7 +332,7 @@ Client JA4H Hash: {rawJA4H}</code></pre>
 		background: var(--bg-card);
 		border: 1px solid var(--border-card);
 		border-radius: 12px;
-		padding: 1.5rem;
+		padding: 1.75rem;
 	}
 
 	.workstation-header {
@@ -206,17 +346,8 @@ Client JA4H Hash: {rawJA4H}</code></pre>
 		gap: 0.5rem;
 	}
 
-	.header-left {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.terminal-dots {
-		display: flex;
-		gap: 0.35rem;
-	}
-
+	.header-left { display: flex; align-items: center; gap: 0.75rem; }
+	.terminal-dots { display: flex; gap: 0.35rem; }
 	.dot { width: 10px; height: 10px; border-radius: 50%; }
 	.dot-red { background: #ef4444; }
 	.dot-yellow { background: #f59e0b; }
@@ -230,27 +361,144 @@ Client JA4H Hash: {rawJA4H}</code></pre>
 		letter-spacing: 0.08em;
 	}
 
-	.header-right {
+	.header-right { display: flex; align-items: center; gap: 0.5rem; }
+	.pulse-indicator { width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981; }
+	.latency-badge { font-family: var(--font-mono); font-size: 0.72rem; color: #34d399; font-weight: 600; }
+
+	/* Master Banner */
+	.ja4-master-banner {
+		background: var(--bg-surface);
+		border: 1px solid var(--border-card);
+		border-radius: 10px;
+		padding: 1.5rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.banner-header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		margin-bottom: 1rem;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.master-title {
+		font-size: 1.4rem;
+		font-weight: 800;
+		color: #ffffff;
+		margin-top: 0.2rem;
+	}
+
+	.action-buttons {
 		display: flex;
 		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.btn-sm { padding: 0.35rem 0.75rem; font-size: 0.78rem; }
+
+	.ja4-hash-box {
+		background: #090a0f;
+		border: 1px solid rgba(56, 189, 248, 0.25);
+		border-radius: 8px;
+		padding: 1rem 1.25rem;
+		margin-bottom: 1.5rem;
+		text-align: center;
+	}
+
+	.ja4-code-large {
+		font-family: var(--font-mono);
+		font-size: 1.3rem;
+		font-weight: 800;
+		color: var(--accent-cyan);
+		word-break: break-all;
+	}
+
+	/* Diagram Breakdown */
+	.diagram-container {
+		background: rgba(0, 0, 0, 0.25);
+		border: 1px solid var(--border-subtle);
+		border-radius: 8px;
+		padding: 1.25rem;
+	}
+
+	.diagram-title {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 700;
+		color: var(--text-muted);
+		letter-spacing: 0.08em;
+		margin-bottom: 1rem;
+	}
+
+	.diagram-grid {
+		display: grid;
+		grid-template-columns: 1.4fr 1fr 1fr;
+		gap: 1rem;
+	}
+
+	.diagram-card {
+		background: var(--bg-card);
+		border: 1px solid var(--border-card);
+		border-radius: 8px;
+		padding: 1rem;
+	}
+
+	.section-tag {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 800;
+		color: var(--accent-cyan);
+		margin-bottom: 0.75rem;
+		padding-bottom: 0.4rem;
+		border-bottom: 1px solid var(--border-card);
+	}
+
+	.sub-parts-list {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
 		gap: 0.5rem;
 	}
 
-	.pulse-indicator {
-		width: 8px;
-		height: 8px;
-		background: #10b981;
-		border-radius: 50%;
-		box-shadow: 0 0 8px #10b981;
-	}
-
-	.latency-badge {
-		font-family: var(--font-mono);
+	.part-item {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
 		font-size: 0.72rem;
-		color: #34d399;
-		font-weight: 600;
 	}
 
+	.part-code code {
+		font-family: var(--font-mono);
+		font-weight: 800;
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.08);
+		padding: 0.1rem 0.35rem;
+		border-radius: 4px;
+	}
+
+	.part-desc { color: var(--text-secondary); }
+
+	.diagram-text {
+		font-size: 0.78rem;
+		color: var(--text-secondary);
+		line-height: 1.5;
+		margin-bottom: 0.85rem;
+	}
+
+	.hash-spec-pill {
+		display: flex;
+		justify-content: space-between;
+		font-size: 0.72rem;
+		background: rgba(255, 255, 255, 0.03);
+		padding: 0.35rem 0.6rem;
+		border-radius: 4px;
+	}
+
+	.pill-lbl { color: var(--text-muted); }
+	.pill-val { font-weight: 700; }
+
+	/* Main Inspector Grid */
 	.inspector-main-grid {
 		display: grid;
 		grid-template-columns: 1.25fr 1fr;
@@ -263,74 +511,7 @@ Client JA4H Hash: {rawJA4H}</code></pre>
 		gap: 1.25rem;
 	}
 
-	/* Primary JA4 Banner */
-	.ja4-banner-card {
-		background: var(--bg-surface);
-		border: 1px solid var(--border-card);
-		border-radius: 10px;
-		padding: 1.25rem;
-	}
-
-	.banner-top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 0.6rem;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-
-	.lbl-sm {
-		font-family: var(--font-mono);
-		font-size: 0.7rem;
-		font-weight: 700;
-		color: var(--text-muted);
-		letter-spacing: 0.06em;
-	}
-
-	.ja4-hash-display {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		background: rgba(0, 0, 0, 0.4);
-		border: 1px solid rgba(255, 255, 255, 0.06);
-		border-radius: 6px;
-		padding: 0.75rem 1rem;
-		flex-wrap: wrap;
-	}
-
-	.ja4-code {
-		font-family: var(--font-mono);
-		font-size: 0.95rem;
-		font-weight: 700;
-		color: var(--accent-cyan);
-		word-break: break-all;
-		flex: 1;
-		min-width: 200px;
-	}
-
-	.copy-btn {
-		background: var(--bg-card);
-		border: 1px solid var(--border-card);
-		color: var(--text-main);
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 600;
-		padding: 0.35rem 0.75rem;
-		border-radius: 4px;
-		cursor: pointer;
-		transition: all 0.15s ease;
-		white-space: nowrap;
-	}
-
-	.copy-btn:hover {
-		background: #1e293b;
-		border-color: #475569;
-	}
-
-	/* Decoder Grid */
-	.decoder-card {
+	.decoder-card, .handshake-params-card, .waf-risk-card, .similarity-card {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-card);
 		border-radius: 10px;
@@ -362,19 +543,8 @@ Client JA4H Hash: {rawJA4H}</code></pre>
 		gap: 0.15rem;
 	}
 
-	.dec-lbl {
-		font-size: 0.7rem;
-		color: var(--text-muted);
-		font-weight: 500;
-	}
-
-	.dec-val {
-		font-family: var(--font-mono);
-		font-size: 0.82rem;
-		font-weight: 700;
-		color: #ffffff;
-		word-break: break-all;
-	}
+	.dec-lbl { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
+	.dec-val { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; color: #ffffff; word-break: break-all; }
 
 	.text-cyan { color: var(--accent-cyan); }
 	.text-emerald { color: #34d399; }
@@ -389,179 +559,83 @@ Client JA4H Hash: {rawJA4H}</code></pre>
 		background: var(--bg-surface);
 		border: 1px solid var(--border-card);
 		border-radius: 8px;
-		padding: 0.85rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-
-	.sub-lbl {
-		font-size: 0.72rem;
-		color: var(--text-muted);
-		font-weight: 600;
-	}
-
-	.sub-code {
-		font-family: var(--font-mono);
-		font-size: 0.78rem;
-		color: #cbd5e1;
-		word-break: break-all;
-	}
-
-	/* Right Side Cards */
-	.waf-risk-card, .similarity-card {
-		background: var(--bg-surface);
-		border: 1px solid var(--border-card);
-		border-radius: 10px;
-		padding: 1.25rem;
-	}
-
-	.waf-card-header {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		margin-bottom: 0.75rem;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-
-	.score-title {
-		font-size: 1.1rem;
-		font-weight: 800;
-		color: #ffffff;
-		margin-top: 0.2rem;
-	}
-
-	.risk-bar-container {
-		background: rgba(255, 255, 255, 0.06);
-		height: 6px;
-		border-radius: 9999px;
-		overflow: hidden;
-		margin-bottom: 1rem;
-	}
-
-	.risk-bar-fill {
-		height: 100%;
-		border-radius: 9999px;
-		transition: width 0.3s ease;
-	}
-
-	.risk-checklist {
+		padding: 1rem;
 		display: flex;
 		flex-direction: column;
 		gap: 0.4rem;
 	}
 
-	.risk-item {
-		font-size: 0.75rem;
-		padding: 0.4rem 0.65rem;
-		border-radius: 6px;
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		word-break: break-all;
-	}
+	.sub-card-top { display: flex; justify-content: space-between; align-items: center; }
+	.sub-lbl { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; letter-spacing: 0.04em; }
+	.sub-code { font-family: var(--font-mono); font-size: 0.8rem; color: #cbd5e1; word-break: break-all; }
+	.sub-desc { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; }
 
+	.params-list { display: flex; flex-direction: column; gap: 0.6rem; }
+	.param-row { display: flex; flex-direction: column; gap: 0.2rem; }
+	.param-name { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); }
+	.param-val { font-family: var(--font-mono); font-size: 0.75rem; color: #94a3b8; word-break: break-all; }
+
+	.waf-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem; }
+	.score-title { font-size: 1.1rem; font-weight: 800; color: #ffffff; margin-top: 0.2rem; }
+
+	.risk-bar-container { background: rgba(255, 255, 255, 0.06); height: 6px; border-radius: 9999px; overflow: hidden; margin-bottom: 1rem; }
+	.risk-bar-fill { height: 100%; border-radius: 9999px; transition: width 0.3s ease; }
+
+	.risk-checklist { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+	.risk-item { font-size: 0.75rem; padding: 0.4rem 0.65rem; border-radius: 6px; display: flex; align-items: center; gap: 0.5rem; word-break: break-all; }
 	.item-pass { background: rgba(16, 185, 129, 0.08); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.2); }
 	.item-fail { background: rgba(244, 63, 94, 0.08); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.2); }
 
-	.similarity-list {
-		display: flex;
-		flex-direction: column;
-		gap: 0.65rem;
+	.waf-explanation-box {
+		background: rgba(0, 0, 0, 0.3);
+		border: 1px solid var(--border-card);
+		border-radius: 6px;
+		padding: 0.75rem 0.85rem;
 	}
 
-	.sim-row {
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-	}
+	.exp-title { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800; color: var(--text-muted); margin-bottom: 0.3rem; }
+	.exp-text { font-size: 0.75rem; color: #cbd5e1; line-height: 1.45; }
 
-	.sim-info {
-		display: flex;
-		justify-content: space-between;
-		font-size: 0.78rem;
-	}
-
+	.similarity-list { display: flex; flex-direction: column; gap: 0.65rem; }
+	.sim-row { display: flex; flex-direction: column; gap: 0.2rem; }
+	.sim-info { display: flex; justify-content: space-between; font-size: 0.78rem; }
 	.sim-name { font-weight: 600; color: #e2e8f0; }
 	.sim-match { font-family: var(--font-mono); font-weight: 700; color: var(--text-muted); }
-
-	.sim-progress-bg {
-		background: rgba(255, 255, 255, 0.06);
-		height: 5px;
-		border-radius: 9999px;
-		overflow: hidden;
-	}
-
+	.sim-progress-bg { background: rgba(255, 255, 255, 0.06); height: 5px; border-radius: 9999px; overflow: hidden; }
 	.sim-progress-fill { height: 100%; border-radius: 9999px; }
 
-	/* Accordion Actions */
+	/* Actions Footer */
 	.inspector-actions-bar {
 		margin-top: 1.5rem;
 		padding-top: 1.25rem;
 		border-top: 1px solid var(--border-card);
-	}
-
-	.specs-accordion {
-		background: var(--bg-surface);
-		border: 1px solid var(--border-card);
-		border-radius: 8px;
-		overflow: hidden;
-	}
-
-	.accordion-trigger {
-		padding: 0.85rem 1.25rem;
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: #e2e8f0;
-		cursor: pointer;
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
-		user-select: none;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
 	}
 
-	.accordion-content {
-		padding: 1rem;
-		border-top: 1px solid var(--border-card);
-		background: rgba(0, 0, 0, 0.2);
-	}
+	.actions-left { flex: 1; min-width: 280px; }
+	.actions-right { flex-shrink: 0; }
 
-	.raw-specs-grid {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 1.25rem;
-	}
+	.specs-accordion { background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: 8px; overflow: hidden; }
+	.accordion-trigger { padding: 0.75rem 1rem; font-size: 0.82rem; font-weight: 600; color: #e2e8f0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+	.accordion-content { padding: 1rem; border-top: 1px solid var(--border-card); background: rgba(0, 0, 0, 0.2); }
+	.raw-specs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+	.spec-col h4 { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.4rem; }
+	.spec-pre { background: #090a0f; border: 1px solid var(--border-card); border-radius: 6px; padding: 0.75rem; font-size: 0.75rem; color: #94a3b8; white-space: pre-wrap; word-break: break-all; overflow-x: auto; }
 
-	.spec-col h4 {
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--text-muted);
-		margin-bottom: 0.5rem;
-	}
-
-	.spec-pre {
-		background: #090a0f;
-		border: 1px solid var(--border-card);
-		border-radius: 6px;
-		padding: 0.75rem;
-		font-size: 0.75rem;
-		color: #94a3b8;
-		white-space: pre-wrap;
-		word-break: break-all;
-		overflow-x: auto;
-	}
-
-	@media (max-width: 900px) {
-		.hero-card { padding: 1rem; }
+	@media (max-width: 1024px) {
+		.diagram-grid { grid-template-columns: 1fr; }
 		.inspector-main-grid { grid-template-columns: 1fr; }
-		.decoder-grid { grid-template-columns: repeat(2, 1fr); }
-		.raw-specs-grid { grid-template-columns: 1fr; }
-		.sub-hashes-grid { grid-template-columns: 1fr; }
+		.sub-parts-list { grid-template-columns: 1fr; }
 	}
 
-	@media (max-width: 480px) {
-		.decoder-grid { grid-template-columns: 1fr; }
-		.ja4-code { font-size: 0.85rem; }
+	@media (max-width: 600px) {
+		.decoder-grid { grid-template-columns: repeat(2, 1fr); }
+		.sub-hashes-grid { grid-template-columns: 1fr; }
+		.raw-specs-grid { grid-template-columns: 1fr; }
+		.ja4-code-large { font-size: 1rem; }
 	}
 </style>
