@@ -2,8 +2,8 @@ import { analyzeConnection } from '../../lib/ja4-engine.js';
 
 export const prerender = false;
 
-export const ALL = ({ request }) => {
-  const analysis = analyzeConnection(request, request.headers);
+export const ALL = async ({ request }) => {
+  const analysis = await analyzeConnection(request, request.headers);
   return new Response(analysis.ja4, {
     status: 200,
     headers: {

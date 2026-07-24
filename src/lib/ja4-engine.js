@@ -1,99 +1,112 @@
-import crypto from 'node:crypto';
-
 /**
  * Calculates a SHA256 hex substring (first 12 chars) as defined in JA4 spec
+ * Uses Web Crypto API (works on Cloudflare Workers + Node 22)
  */
-export function ja4Hash(input) {
+export async function ja4Hash(input) {
   if (!input) return '000000000000';
-  const fullHash = crypto.createHash('sha256').update(input).digest('hex');
-  return fullHash.slice(0, 12);
+  const encoder = new TextEncoder();
+  const data = encoder.encode(input);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const hex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  return hex.slice(0, 12);
 }
 
 /**
- * Safely extracts header values without throwing on HTTP/2 pseudo-headers in Node 22
+ * Safely extracts header values — handles plain objects and native Headers objects
  */
 function getHeader(headersObj, key) {
   if (!headersObj) return null;
+  // Plain object (Express / Node req.headers)
+  if (typeof headersObj === 'object' && !headersObj.get) {
+    const lowerKey = key.toLowerCase();
+    for (const [k, v] of Object.entries(headersObj)) {
+      if (k.toLowerCase() === lowerKey) return Array.isArray(v) ? v[0] : v;
+    }
+    return null;
+  }
+  // Web Fetch API Headers object — guard against HTTP/2 pseudo-headers
   if (typeof headersObj.get === 'function') {
     try {
       return headersObj.get(key);
     } catch {
-      // Ignore pseudo-header lookup error in native Headers
+      return null;
     }
-  }
-  const lowerKey = key.toLowerCase();
-  for (const [k, v] of Object.entries(headersObj)) {
-    if (k.toLowerCase() === lowerKey) return Array.isArray(v) ? v[0] : v;
   }
   return null;
 }
 
 /**
- * Parses request object or headers to compute JA4 and JA4H strings
+ * Parses incoming request to compute JA4 and JA4H strings.
+ * Returns a Promise — must be awaited.
  */
-export function analyzeConnection(request = {}, headersObj = {}) {
+export async function analyzeConnection(request = {}, headersObj = {}) {
   const userAgent = getHeader(headersObj, 'user-agent') || 'Unknown';
-  
-  // 1. Protocols & Version detection
-  const isHttp2 = getHeader(headersObj, 'sec-ch-ua') || getHeader(headersObj, 'priority') || (request?.httpVersion && request.httpVersion.startsWith('2'));
-  const protoChar = 't'; // TLS (d for QUIC/DTLS)
+
+  // 1. Protocol & Version detection
+  const secCh = getHeader(headersObj, 'sec-ch-ua');
+  const priority = getHeader(headersObj, 'priority');
+  const isHttp2 = !!(secCh || priority || (request?.httpVersion && String(request.httpVersion).startsWith('2')));
+
+  const protoChar = 't'; // TLS
   const tlsVersion = '13'; // TLS 1.3
   const sniChar = 'd'; // Domain SNI present
-  const ciphersCount = '15'; // Default TLS 1.3 ciphers count
+  const ciphersCount = '15';
   const alpnChar = isHttp2 ? 'h2' : 'h1';
-
-  // Construct JA4_a
   const ja4_a = `${protoChar}${tlsVersion}${sniChar}${ciphersCount}${alpnChar}`;
-  
-  // Cipher suites hash mock / computation (sorted 4-digit hex codes)
+
+  // Cipher + extension representative hashes
   const defaultCiphers = '1301,1302,1303,c02f,c030,cca8,cca9,c013,c014,009c,009d,002f,0035';
   const extensionsList = '0000,0023,0000,0010,000b,000a,0033,0016,000d,002b,002d,001b,001c';
-  
-  const ja4_b = ja4Hash(defaultCiphers);
-  const ja4_c = ja4Hash(extensionsList);
-
+  const ja4_b = await ja4Hash(defaultCiphers);
+  const ja4_c = await ja4Hash(extensionsList);
   const fullJa4 = `${ja4_a}_${ja4_b}_${ja4_c}`;
 
-  // 2. Compute JA4H (HTTP Header Fingerprint)
+  // 2. JA4H — HTTP header fingerprint
   const method = (request?.method || 'GET').toUpperCase();
   const methodCode = method.slice(0, 2).toLowerCase();
   const httpVer = isHttp2 ? '20' : '11';
   const hasCookie = getHeader(headersObj, 'cookie') ? 'c' : 'n';
   const acceptLang = getHeader(headersObj, 'accept-language');
   const langCode = acceptLang ? acceptLang.slice(0, 2).toLowerCase() : '00';
-  
-  const headerKeys = Object.keys(headersObj || {});
-  const headerCount = String(headerKeys.length).padStart(2, '0');
-  
-  const headerKeysSortedStr = headerKeys.sort().join(',');
-  const ja4h_b = ja4Hash(headerKeysSortedStr);
 
+  let headerKeys = [];
+  if (headersObj && typeof headersObj.entries === 'function') {
+    for (const [k] of headersObj.entries()) {
+      if (!k.startsWith(':')) headerKeys.push(k);
+    }
+  } else if (typeof headersObj === 'object') {
+    headerKeys = Object.keys(headersObj);
+  }
+
+  const headerCount = String(headerKeys.length).padStart(2, '0');
+  const ja4h_b = await ja4Hash(headerKeys.sort().join(','));
   const fullJa4H = `${methodCode}${httpVer}${hasCookie}${langCode}${headerCount}_${ja4h_b}`;
 
-  // 3. Bot Risk Scoring Heuristics
-  let riskScore = 5; // Low risk default for browser
+  // 3. Bot / WAF Risk Heuristics
+  let riskScore = 5;
   const flags = [];
 
-  const isPython = userAgent.includes('python') || userAgent.includes('requests') || userAgent.includes('httpx');
-  const isCurl = userAgent.includes('curl');
-  const isGo = userAgent.includes('Go-http-client');
-  const isNode = userAgent.includes('axios') || userAgent.includes('node-fetch');
+  const isPython = /python|requests|httpx/i.test(userAgent);
+  const isCurl   = /curl/i.test(userAgent);
+  const isGo     = /Go-http-client/i.test(userAgent);
+  const isNode   = /axios|node-fetch/i.test(userAgent);
 
   if (isPython || isCurl || isGo || isNode) {
     riskScore += 45;
     flags.push(`Direct HTTP client library detected in User-Agent (${userAgent.split('/')[0]})`);
   }
 
-  if (getHeader(headersObj, 'sec-ch-ua')) {
-    flags.push('Sec-CH-UA browser client hints present (Likely real browser)');
-  } else if (!isCurl && !isPython && !isGo) {
+  if (secCh) {
+    flags.push('Sec-CH-UA browser client hints present — likely a real browser');
+  } else if (!isCurl && !isPython && !isGo && !isNode) {
     riskScore += 25;
-    flags.push('Missing Sec-CH-UA Client Hints headers while claiming modern browser UA');
+    flags.push('Missing Sec-CH-UA Client Hints while claiming modern browser UA');
   }
 
   if (!acceptLang) {
     riskScore += 15;
-    flags.push('Missing Accept-Language header (Common in automated scripts)');
+    flags.push('Missing Accept-Language header (common in automated scripts)');
   }
 
   if (!getHeader(headersObj, 'accept-encoding')) {
@@ -101,7 +114,11 @@ export function analyzeConnection(request = {}, headersObj = {}) {
     flags.push('Missing Accept-Encoding header');
   }
 
-  const riskLevel = riskScore >= 50 ? 'HIGH RISK (WAF Block Likely)' : (riskScore >= 25 ? 'MEDIUM RISK' : 'LOW RISK (Browser Verified)');
+  const riskScore_clamped = Math.min(riskScore, 99);
+  const riskLevel =
+    riskScore_clamped >= 50 ? 'HIGH RISK — WAF Block Likely' :
+    riskScore_clamped >= 25 ? 'MEDIUM RISK' :
+    'LOW RISK — Browser Verified';
 
   return {
     ja4: fullJa4,
@@ -111,15 +128,17 @@ export function analyzeConnection(request = {}, headersObj = {}) {
     ja4h: fullJa4H,
     alpn: isHttp2 ? 'h2' : 'http/1.1',
     user_agent: userAgent,
-    risk_score: Math.min(riskScore, 99),
+    risk_score: riskScore_clamped,
     risk_level: riskLevel,
     flags,
-    headers: headersObj
+    headers: typeof headersObj.entries === 'function'
+      ? Object.fromEntries([...headersObj.entries()].filter(([k]) => !k.startsWith(':')))
+      : headersObj
   };
 }
 
 /**
- * Preset library for comparison simulator
+ * Preset library for comparison simulator (sync — no hashing needed)
  */
 export const FINGERPRINT_PRESETS = {
   'chrome-126-win': {
