@@ -72,7 +72,7 @@ if (isPagesDev && Astro.response?.headers) {
 		<!-- Google Fonts -->
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 		<!-- Google AdSense Tag Placeholder -->
 		<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
@@ -96,17 +96,25 @@ if (isPagesDev && Astro.response?.headers) {
 
 		<style is:global>
 			:root {
-				--bg-dark: #090d16;
-				--bg-card: rgba(22, 29, 44, 0.75);
-				--border-card: rgba(255, 255, 255, 0.08);
-				--accent-cyan: #06b6d4;
-				--accent-cyan-glow: rgba(6, 182, 212, 0.25);
-				--accent-emerald: #10b981;
-				--accent-amber: #f59e0b;
-				--accent-rose: #f43f5e;
-				--text-main: #f3f4f6;
-				--text-muted: #9ca3af;
-				--font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+				/* Modern Linear/Vercel Engineering Color Tokens */
+				--bg-dark: #090a0f;
+				--bg-surface: #11131a;
+				--bg-card: #161922;
+				--bg-card-hover: #1c202c;
+				--border-card: #232734;
+				--border-subtle: #1b1e28;
+				
+				--accent-brand: #6366f1; /* Indigo */
+				--accent-cyan: #38bdf8;  /* Sky Blue */
+				--accent-emerald: #10b981; /* Emerald Pass */
+				--accent-amber: #f59e0b; /* Amber Warning */
+				--accent-rose: #f43f5e;   /* Rose Block */
+				
+				--text-main: #f8fafc;
+				--text-secondary: #94a3b8;
+				--text-muted: #64748b;
+				
+				--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 				--font-mono: 'JetBrains Mono', monospace;
 			}
 
@@ -127,18 +135,19 @@ if (isPagesDev && Astro.response?.headers) {
 				line-height: 1.6;
 				min-height: 100vh;
 				background-image: 
-					radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
-					radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
+					radial-gradient(ellipse at 50% 0%, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
+					radial-gradient(ellipse at 80% 100%, rgba(56, 189, 248, 0.04) 0%, transparent 50%);
 				overflow-x: hidden;
+				-webkit-font-smoothing: antialiased;
 			}
 
 			a {
 				color: var(--accent-cyan);
 				text-decoration: none;
-				transition: all 0.2s ease;
+				transition: color 0.15s ease;
 			}
 			a:hover {
-				color: #38bdf8;
+				color: #7dd3fc;
 			}
 
 			code, pre {
@@ -146,95 +155,130 @@ if (isPagesDev && Astro.response?.headers) {
 			}
 
 			.container {
-				max-width: 1140px;
+				max-width: 1180px;
 				margin: 0 auto;
-				padding: 0 1.25rem;
+				padding: 0 1.5rem;
 			}
 
-			/* Glassmorphism Card Style */
+			/* Clean Engineering Card Style */
 			.glass-card {
 				background: var(--bg-card);
-				backdrop-filter: blur(12px);
-				-webkit-backdrop-filter: blur(12px);
 				border: 1px solid var(--border-card);
-				border-radius: 16px;
-				padding: 1.75rem;
-				box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+				border-radius: 12px;
+				padding: 2rem;
+				box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+			}
+
+			.section-title-group {
+				margin-bottom: 2rem;
+			}
+
+			.section-badge {
+				display: inline-flex;
+				align-items: center;
+				font-family: var(--font-mono);
+				font-size: 0.7rem;
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: var(--accent-cyan);
+				background: rgba(56, 189, 248, 0.08);
+				border: 1px solid rgba(56, 189, 248, 0.2);
+				padding: 0.2rem 0.6rem;
+				border-radius: 4px;
+				margin-bottom: 0.6rem;
+			}
+
+			.section-title {
+				font-size: 1.6rem;
+				font-weight: 800;
+				color: #ffffff;
+				letter-spacing: -0.02em;
+				margin-bottom: 0.4rem;
+			}
+
+			.section-subtitle {
+				font-size: 0.92rem;
+				color: var(--text-secondary);
+				max-width: 760px;
 			}
 
 			.btn-primary {
-				background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
-				color: #ffffff;
-				font-weight: 600;
-				padding: 0.65rem 1.25rem;
-				border-radius: 8px;
+				background: #ffffff;
+				color: #090a0f;
+				font-weight: 700;
+				font-size: 0.88rem;
+				padding: 0.6rem 1.2rem;
+				border-radius: 6px;
 				border: none;
 				cursor: pointer;
 				display: inline-flex;
 				align-items: center;
-				gap: 0.5rem;
-				transition: all 0.2s ease;
-				box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+				gap: 0.4rem;
+				transition: all 0.15s ease;
 			}
 			.btn-primary:hover {
+				background: #e2e8f0;
 				transform: translateY(-1px);
-				box-shadow: 0 6px 20px rgba(6, 182, 212, 0.5);
 			}
 
 			.btn-secondary {
-				background: rgba(255, 255, 255, 0.06);
+				background: var(--bg-surface);
 				color: var(--text-main);
-				font-weight: 500;
-				padding: 0.65rem 1.25rem;
-				border-radius: 8px;
+				font-weight: 600;
+				font-size: 0.88rem;
+				padding: 0.6rem 1.2rem;
+				border-radius: 6px;
 				border: 1px solid var(--border-card);
 				cursor: pointer;
 				display: inline-flex;
 				align-items: center;
-				gap: 0.5rem;
-				transition: all 0.2s ease;
+				gap: 0.4rem;
+				transition: all 0.15s ease;
 			}
 			.btn-secondary:hover {
-				background: rgba(255, 255, 255, 0.12);
-				border-color: rgba(255, 255, 255, 0.2);
+				background: var(--bg-card-hover);
+				border-color: #334155;
 			}
 
 			.badge {
 				display: inline-flex;
 				align-items: center;
-				padding: 0.25rem 0.65rem;
-				border-radius: 9999px;
-				font-size: 0.75rem;
-				font-weight: 600;
+				padding: 0.25rem 0.6rem;
+				border-radius: 4px;
+				font-size: 0.72rem;
+				font-weight: 700;
+				font-family: var(--font-mono);
 				text-transform: uppercase;
-				letter-spacing: 0.05em;
+				letter-spacing: 0.04em;
 			}
 			.badge-cyan {
-				background: rgba(6, 182, 212, 0.15);
+				background: rgba(56, 189, 248, 0.1);
 				color: #38bdf8;
-				border: 1px solid rgba(6, 182, 212, 0.3);
+				border: 1px solid rgba(56, 189, 248, 0.25);
 			}
 			.badge-emerald {
-				background: rgba(16, 185, 129, 0.15);
+				background: rgba(16, 185, 129, 0.1);
 				color: #34d399;
-				border: 1px solid rgba(16, 185, 129, 0.3);
+				border: 1px solid rgba(16, 185, 129, 0.25);
 			}
 			.badge-amber {
-				background: rgba(245, 158, 11, 0.15);
+				background: rgba(245, 158, 11, 0.1);
 				color: #fbbf24;
-				border: 1px solid rgba(245, 158, 11, 0.3);
+				border: 1px solid rgba(245, 158, 11, 0.25);
 			}
 			.badge-rose {
-				background: rgba(244, 63, 94, 0.15);
+				background: rgba(244, 63, 94, 0.1);
 				color: #fb7185;
-				border: 1px solid rgba(244, 63, 94, 0.3);
+				border: 1px solid rgba(244, 63, 94, 0.25);
 			}
 
 			@media (max-width: 640px) {
 				.glass-card {
 					padding: 1.25rem;
-					border-radius: 12px;
+					border-radius: 10px;
 				}
+				.section-title { font-size: 1.35rem; }
 			}
 		</style>
 	</head>

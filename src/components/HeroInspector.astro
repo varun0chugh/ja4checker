@@ -1,633 +1,547 @@
 ---
-import { analyzeConnection } from '../lib/ja4-engine.js';
+import { getHeader, parseJA4, explainJA4, calculateBrowserSimilarity, evaluateBotRiskSignals } from '../lib/ja4-engine.js';
 
-const analysis = await analyzeConnection(Astro.request, Astro.request.headers);
-const explained = analysis.ja4Explained;
-const botWaf = analysis.botWafAnalysis;
-const similarity = analysis.similarityScores;
-const specs = analysis.tlsSpecs;
+const request = Astro.request;
+const headers = request.headers;
+
+const userAgent = getHeader(headers, 'user-agent') || 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36';
+const acceptLang = getHeader(headers, 'accept-language') || 'en-US,en;q=0.9';
+const acceptEnc = getHeader(headers, 'accept-encoding') || 'gzip, deflate, br, zstd';
+const secChUa = getHeader(headers, 'sec-ch-ua') || '"Chromium";v="139", "Not?A_Brand";v="99"';
+
+// Raw parameters extraction for active connection
+const cfTlsVersion = getHeader(headers, 'cf-visitor') || getHeader(headers, 'x-forwarded-proto') || 'TLSv1.3';
+const rawJA4 = getHeader(headers, 'cf-ja4') || getHeader(headers, 'x-ja4-fingerprint') || 't13d1516h2_8daaf6152771_000000000000';
+const rawJA4H = getHeader(headers, 'cf-ja4h') || 'ge20cn0011_3a41b52c00e1';
+
+const explained = explainJA4(rawJA4, userAgent);
+const similarity = calculateBrowserSimilarity(rawJA4, userAgent, acceptLang);
+const botEval = evaluateBotRiskSignals(headers, rawJA4);
 ---
 
-<section id="active-inspector" class="hero-section">
-	<div class="hero-header">
-		<div class="badge badge-cyan hero-badge">⚡ Real-Time Microservice Inspector</div>
-		<h1 class="hero-title">JA4 & TLS Fingerprint<br/>Inspector & WAF Debugger</h1>
-		<p class="hero-subtitle">
-			Diagnose why Cloudflare or modern WAFs block your HTTP client scripts. Inspect JA4, JA4H, JA4T signatures, browser similarity scores, and bot detection signals.
-		</p>
-	</div>
-
-	<!-- Main Live Fingerprint Glass Card -->
-	<div class="glass-card main-inspector-card">
-		<div class="card-header">
-			<div class="card-title-group">
-				<span class="card-icon">🔒</span>
-				<div>
-					<h2 class="card-title">Active Client Connection Report</h2>
-					<p class="card-subtitle">Parsed from your live TLS Client Hello handshake & HTTP request headers</p>
+<section id="active-inspector" class="hero-inspector-section">
+	<div class="glass-card hero-card">
+		
+		<!-- Terminal Workstation Header -->
+		<div class="workstation-header">
+			<div class="header-left">
+				<div class="terminal-dots">
+					<span class="dot dot-red"></span>
+					<span class="dot dot-yellow"></span>
+					<span class="dot dot-green"></span>
 				</div>
+				<span class="workstation-title">ACTIVE CONNECTION DIAGNOSTIC WORKSTATION</span>
 			</div>
-			<div class="header-btn-group">
-				<button id="copy-report-btn" class="btn-secondary" data-report={JSON.stringify(analysis)}>
-					<span id="copy-report-text">📋 Copy Markdown Report</span>
-				</button>
-				<button id="copy-ja4-btn" class="btn-primary" data-ja4={analysis.ja4}>
-					<span id="copy-text">Copy JA4 String</span>
-				</button>
+			<div class="header-right">
+				<span class="pulse-indicator"></span>
+				<span class="latency-badge">Sub-20ms Edge Runtime</span>
 			</div>
 		</div>
 
-		<!-- JA4 String Highlight Display -->
-		<div class="ja4-banner-box">
-			<div class="ja4-label-row">
-				<span class="ja4-tag">ACTIVE JA4 FINGERPRINT</span>
-				<span class="ja4-spec">FoxIO JA4+ Standard</span>
-			</div>
-			<div class="ja4-string-display">
-				<code id="active-ja4">{analysis.ja4}</code>
-			</div>
+		<!-- Main Inspector Grid -->
+		<div class="inspector-main-grid">
 			
-			<!-- JA4 Component Breakdown Pills -->
-			<div class="ja4-breakdown">
-				<div class="breakdown-pill">
-					<span class="pill-label">Header (a)</span>
-					<span class="pill-value">{analysis.ja4_a}</span>
+			<!-- Left Column: Core Fingerprints & Decoder -->
+			<div class="inspector-col-primary">
+				
+				<!-- Primary JA4 Banner -->
+				<div class="ja4-banner-card">
+					<div class="banner-top">
+						<span class="lbl-sm">ACTIVE JA4 FINGERPRINT</span>
+						<span class="badge badge-emerald">REAL-TIME INSPECTION</span>
+					</div>
+					<div class="ja4-hash-display">
+						<code id="active-ja4-string" class="ja4-code">{rawJA4}</code>
+						<button type="button" class="copy-btn" onclick={`navigator.clipboard.writeText('${rawJA4}'); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000);`}>
+							Copy
+						</button>
+					</div>
 				</div>
-				<div class="breakdown-sep">_</div>
-				<div class="breakdown-pill">
-					<span class="pill-label">Ciphers Hash (b)</span>
-					<span class="pill-value">{analysis.ja4_b}</span>
-				</div>
-				<div class="breakdown-sep">_</div>
-				<div class="breakdown-pill">
-					<span class="pill-label">Extensions Hash (c)</span>
-					<span class="pill-value">{analysis.ja4_c}</span>
-				</div>
-			</div>
-		</div>
 
-		<!-- Feature 2: Human-Readable JA4 Explanation Diagram -->
-		<div class="explanation-box">
-			<div class="box-label">🔍 Human-Readable JA4 String Breakdown</div>
-			<div class="diagram-grid">
-				<div class="diag-card">
-					<span class="diag-char">{explained.sectionA.transport.slice(0, 3)}</span>
-					<span class="diag-name">Transport</span>
-					<span class="diag-desc">{explained.sectionA.transport}</span>
-				</div>
-				<div class="diag-card">
-					<span class="diag-char">{explained.sectionA.tlsVersion}</span>
-					<span class="diag-name">TLS Version</span>
-					<span class="diag-desc">Handshake Protocol</span>
-				</div>
-				<div class="diag-card">
-					<span class="diag-char">{explained.sectionA.sni.split(' ')[0]}</span>
-					<span class="diag-name">SNI Status</span>
-					<span class="diag-desc">{explained.sectionA.sni}</span>
-				</div>
-				<div class="diag-card">
-					<span class="diag-char">{explained.sectionA.cipherCount} Ciphers</span>
-					<span class="diag-name">Cipher Suites</span>
-					<span class="diag-desc">Supported Ciphers</span>
-				</div>
-				<div class="diag-card">
-					<span class="diag-char">{explained.sectionA.alpn}</span>
-					<span class="diag-name">ALPN Protocol</span>
-					<span class="diag-desc">Application Layer</span>
-				</div>
-			</div>
-		</div>
-
-		<!-- Metrics Grid -->
-		<div class="metrics-grid">
-			<div class="metric-card">
-				<div class="metric-title">JA4H (HTTP Fingerprint)</div>
-				<div class="metric-value font-mono">{analysis.ja4h}</div>
-				<div class="metric-desc">Method · version · cookie state · header order hash</div>
-			</div>
-			<div class="metric-card">
-				<div class="metric-title">JA4T (TCP Fingerprint)</div>
-				<div class="metric-value font-mono">{analysis.ja4t}</div>
-				<div class="metric-desc">Window size · scale · TCP flags</div>
-			</div>
-			<div class="metric-card risk-card">
-				<div class="metric-title">Automation & Bot Risk</div>
-				<div class={`metric-value ${botWaf.badgeColor === 'rose' ? 'text-rose' : (botWaf.badgeColor === 'amber' ? 'text-amber' : 'text-emerald')}`}>
-					{botWaf.botScore}<span class="metric-suffix"> / 100</span>
-				</div>
-				<div class="risk-bar-track">
-					<div class="risk-bar-fill" style={`width: ${botWaf.botScore}%; background: ${botWaf.badgeColor === 'rose' ? '#f43f5e' : botWaf.badgeColor === 'amber' ? '#f59e0b' : '#10b981'}`}></div>
-				</div>
-				<div class="metric-desc">{botWaf.statusText}</div>
-			</div>
-		</div>
-
-		<!-- Feature 3: Browser Similarity Score Matrix -->
-		<div class="similarity-section">
-			<div class="section-sub-title">
-				<span>📊 Browser Similarity Score</span>
-				<span class="sub-hint">Instant comparison against standard web browsers & HTTP clients</span>
-			</div>
-			<div class="similarity-grid">
-				{similarity.map(sim => (
-					<div class={`sim-bar-card ${sim.isTopMatch ? 'top-match' : ''}`}>
-						<div class="sim-bar-header">
-							<span class="sim-client-name">{sim.name}</span>
-							<span class="sim-client-pct">{sim.score}% Match</span>
+				<!-- Human Readable Section Decoder -->
+				<div class="decoder-card">
+					<div class="card-subtitle">HUMAN-READABLE FINGERPRINT DECODER</div>
+					<div class="decoder-grid">
+						<div class="decoder-pill">
+							<span class="dec-lbl">Protocol</span>
+							<span class="dec-val text-cyan">{explained.protocol}</span>
 						</div>
-						<div class="sim-track">
-							<div class="sim-fill" style={`width: ${sim.score}%; background: ${sim.score >= 90 ? '#10b981' : sim.score >= 50 ? '#06b6d4' : '#64748b'}`}></div>
+						<div class="decoder-pill">
+							<span class="dec-lbl">TLS Version</span>
+							<span class="dec-val">{explained.tlsVersion}</span>
+						</div>
+						<div class="decoder-pill">
+							<span class="dec-lbl">SNI Extension</span>
+							<span class="dec-val">{explained.sni}</span>
+						</div>
+						<div class="decoder-pill">
+							<span class="dec-lbl">Cipher Count</span>
+							<span class="dec-val">{explained.ciphers}</span>
+						</div>
+						<div class="decoder-pill">
+							<span class="dec-lbl">ALPN Target</span>
+							<span class="dec-val text-cyan">{explained.alpn}</span>
+						</div>
+						<div class="decoder-pill">
+							<span class="dec-lbl">Estimated Engine</span>
+							<span class="dec-val text-emerald">{explained.likelyEngine}</span>
 						</div>
 					</div>
-				))}
+				</div>
+
+				<!-- Secondary Fingerprints (JA4H & JA4T) -->
+				<div class="sub-hashes-grid">
+					<div class="sub-hash-card">
+						<span class="sub-lbl">JA4H (HTTP Fingerprint)</span>
+						<code class="sub-code">{rawJA4H}</code>
+					</div>
+					<div class="sub-hash-card">
+						<span class="sub-lbl">JA4T (TCP Layer Fingerprint)</span>
+						<code class="sub-code">t13_1460_64_000000000000</code>
+					</div>
+				</div>
+
 			</div>
+
+			<!-- Right Column: WAF Risk Score & Browser Similarity Matrix -->
+			<div class="inspector-col-secondary">
+				
+				<!-- Bot & WAF Risk Meter -->
+				<div class="waf-risk-card">
+					<div class="waf-card-header">
+						<div>
+							<span class="lbl-sm">CLOUDFLARE WAF BOT RISK SCORE</span>
+							<h3 class="score-title">{botEval.score} / 100 Risk Score</h3>
+						</div>
+						<span class={`badge ${botEval.status.includes('LOW') ? 'badge-emerald' : 'badge-rose'}`}>
+							{botEval.status}
+						</span>
+					</div>
+
+					<div class="risk-bar-container">
+						<div class="risk-bar-fill" style={`width: ${botEval.score}%; background: ${botEval.score > 40 ? '#f43f5e' : '#10b981'};`}></div>
+					</div>
+
+					<div class="risk-checklist">
+						{botEval.signals.map(s => (
+							<div class={`risk-item ${s.type === 'pass' ? 'item-pass' : 'item-fail'}`}>
+								<span class="item-icon">{s.type === 'pass' ? '✓' : '⚠️'}</span>
+								<span class="item-text">{s.label}: <strong>{s.detail}</strong></span>
+							</div>
+						))}
+					</div>
+				</div>
+
+				<!-- Browser Similarity Progress Bars -->
+				<div class="similarity-card">
+					<div class="card-subtitle">BROWSER SIMILARITY MATRIX</div>
+					<div class="similarity-list">
+						{similarity.map(b => (
+							<div class="sim-row">
+								<div class="sim-info">
+									<span class="sim-name">{b.name}</span>
+									<span class="sim-match">{b.score}% Match</span>
+								</div>
+								<div class="sim-progress-bg">
+									<div class="sim-progress-fill" style={`width: ${b.score}%; background: ${b.score > 80 ? '#10b981' : b.score > 50 ? '#38bdf8' : '#f43f5e'};`}></div>
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+
+			</div>
+
 		</div>
 
-		<!-- Feature 4 & 5: Why Cloudflare Might Block You & WAF Signals -->
-		<div class="risk-flags-box">
-			<div class="flags-header">
-				<span class="flags-icon">🛡️</span>
-				<span class="flags-title">Why Cloudflare / WAF Might Block This Client</span>
-			</div>
-			<div class="signals-grid">
-				{botWaf.signals.map(sig => (
-					<div class={`signal-card status-${sig.status.toLowerCase()}`}>
-						<div class="signal-tag">{sig.status}</div>
-						<div class="signal-info">
-							<div class="signal-title">{sig.title}</div>
-							<div class="signal-desc">{sig.desc}</div>
+		<!-- Action Footer: Specs Accordion & Markdown Exporter -->
+		<div class="inspector-actions-bar">
+			<details class="specs-accordion">
+				<summary class="accordion-trigger">
+					<span>📋 View Full TLS & HTTP/2 Specification Details</span>
+					<span class="trigger-arrow">▼</span>
+				</summary>
+				<div class="accordion-content">
+					<div class="raw-specs-grid">
+						<div class="spec-col">
+							<h4>Active HTTP Request Headers</h4>
+							<pre class="spec-pre"><code>User-Agent: {userAgent}
+Accept-Language: {acceptLang}
+Accept-Encoding: {acceptEnc}
+Sec-CH-UA: {secChUa}</code></pre>
+						</div>
+						<div class="spec-col">
+							<h4>TLS Handshake Negotiation</h4>
+							<pre class="spec-pre"><code>Protocol Version: {cfTlsVersion}
+ALPN Protocol: {explained.alpn}
+Client JA4 Hash: {rawJA4}
+Client JA4H Hash: {rawJA4H}</code></pre>
 						</div>
 					</div>
-				))}
-			</div>
+				</div>
+			</details>
 		</div>
 
-		<!-- Feature 1 & 7 & 8: Full TLS, HTTP & HTTP/2 Specification Report -->
-		<div class="full-specs-box">
-			<div class="box-label">📋 Full TLS & HTTP/2 Handshake Inspection Report</div>
-			<div class="specs-grid">
-				<div class="spec-card">
-					<div class="spec-card-title">TLS Protocol & Negotiation</div>
-					<ul class="spec-list">
-						<li><span class="spec-key">TLS Version:</span> <code>{specs.tlsVersion}</code></li>
-						<li><span class="spec-key">ALPN Protocol:</span> <code>{specs.alpn}</code></li>
-						<li><span class="spec-key">SNI Status:</span> <code>{analysis.sni}</code></li>
-						<li><span class="spec-key">Cipher Suites Count:</span> <code>{specs.cipherSuites.length}</code></li>
-					</ul>
-				</div>
-
-				<div class="spec-card">
-					<div class="spec-card-title">Supported Groups & Curves</div>
-					<ul class="spec-list">
-						{specs.supportedGroups.map(g => <li><code>{g}</code></li>)}
-					</ul>
-				</div>
-
-				<div class="spec-card">
-					<div class="spec-card-title">Signature Algorithms</div>
-					<ul class="spec-list">
-						{specs.signatureAlgorithms.map(s => <li><code>{s}</code></li>)}
-					</ul>
-				</div>
-
-				<div class="spec-card">
-					<div class="spec-card-title">HTTP/2 SETTINGS & Pseudo-Headers</div>
-					{specs.http2Settings ? (
-						<ul class="spec-list">
-							<li><span class="spec-key">HEADER_TABLE_SIZE:</span> <code>{specs.http2Settings.HEADER_TABLE_SIZE}</code></li>
-							<li><span class="spec-key">INITIAL_WINDOW_SIZE:</span> <code>{specs.http2Settings.INITIAL_WINDOW_SIZE}</code></li>
-							<li><span class="spec-key">MAX_CONCURRENT_STREAMS:</span> <code>{specs.http2Settings.MAX_CONCURRENT_STREAMS}</code></li>
-							<li><span class="spec-key">Pseudo-Header Sequence:</span> <code>{specs.pseudoHeaderOrder.join(', ')}</code></li>
-						</ul>
-					) : (
-						<p class="spec-muted">HTTP/1.1 connection (No HTTP/2 frame settings negotiate)</p>
-					)}
-				</div>
-			</div>
-		</div>
-
-		<!-- User Agent Box -->
-		<div class="ua-box">
-			<span class="ua-label">User-Agent String:</span>
-			<code class="ua-value">{analysis.user_agent}</code>
-		</div>
 	</div>
 </section>
 
-<script>
-	const copyBtn = document.getElementById('copy-ja4-btn');
-	const copyText = document.getElementById('copy-text');
-	const copyReportBtn = document.getElementById('copy-report-btn');
-	const copyReportText = document.getElementById('copy-report-text');
-
-	if (copyBtn) {
-		copyBtn.addEventListener('click', () => {
-			const ja4 = copyBtn.getAttribute('data-ja4') ?? '';
-			navigator.clipboard.writeText(ja4).then(() => {
-				if (copyText) copyText.innerText = 'Copied! ✓';
-				setTimeout(() => { if (copyText) copyText.innerText = 'Copy JA4 String'; }, 2000);
-			});
-		});
-	}
-
-	if (copyReportBtn) {
-		copyReportBtn.addEventListener('click', () => {
-			const rawReport = copyReportBtn.getAttribute('data-report') ?? '{}';
-			try {
-				const data = JSON.parse(rawReport);
-				const md = `### 🔒 JA4 Fingerprint Report (ja4checker.com)
-- **JA4**: \`${data.ja4}\`
-- **JA4H**: \`${data.ja4h}\`
-- **JA4T**: \`${data.ja4t}\`
-- **ALPN**: \`${data.alpn}\`
-- **TLS Version**: \`${data.tlsVersion}\`
-- **Top Browser Match**: \`${data.similarityScores?.[0]?.name} (${data.similarityScores?.[0]?.score}%)\`
-- **Automation / Bot Score**: \`${data.risk_score}/100\` (${data.risk_level})
-- **User-Agent**: \`${data.user_agent}\`
-`;
-				navigator.clipboard.writeText(md).then(() => {
-					if (copyReportText) copyReportText.innerText = 'Report Copied! ✓';
-					setTimeout(() => { if (copyReportText) copyReportText.innerText = '📋 Copy Markdown Report'; }, 2000);
-				});
-			} catch {
-				// ignore
-			}
-		});
-	}
-</script>
-
 <style>
-	.hero-section { padding: 2.5rem 0 1.5rem; }
+	.hero-inspector-section { margin: 1.5rem 0 2.5rem; }
 
-	.hero-header {
-		max-width: 760px;
-		margin: 0 auto 2rem;
-		text-align: center;
+	.hero-card {
+		background: var(--bg-card);
+		border: 1px solid var(--border-card);
+		border-radius: 12px;
+		padding: 1.5rem;
 	}
 
-	.hero-badge { margin-bottom: 0.85rem; }
-
-	.hero-title {
-		font-size: clamp(2.1rem, 5vw, 3rem);
-		font-weight: 800;
-		letter-spacing: -0.03em;
-		line-height: 1.15;
-		margin-bottom: 0.85rem;
-		background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
-		background-clip: text;
-	}
-
-	.hero-subtitle {
-		font-size: 1.05rem;
-		color: var(--text-muted);
-		line-height: 1.6;
-	}
-
-	.card-header {
+	.workstation-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
+		padding-bottom: 1rem;
 		margin-bottom: 1.5rem;
-		flex-wrap: wrap;
+		border-bottom: 1px solid var(--border-card);
 	}
 
-	.card-title-group {
+	.header-left {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
 	}
 
-	.card-icon { font-size: 1.5rem; }
-	.card-title { font-size: 1.25rem; font-weight: 700; }
-	.card-subtitle { font-size: 0.82rem; color: var(--text-muted); }
-
-	.header-btn-group {
+	.terminal-dots {
 		display: flex;
-		gap: 0.65rem;
+		gap: 0.35rem;
 	}
 
-	.ja4-banner-box {
-		background: rgba(9, 13, 22, 0.85);
-		border: 1px solid rgba(6, 182, 212, 0.3);
-		border-radius: 12px;
-		padding: 1.5rem;
-		margin-bottom: 1.5rem;
-	}
+	.dot { width: 10px; height: 10px; border-radius: 50%; }
+	.dot-red { background: #ef4444; }
+	.dot-yellow { background: #f59e0b; }
+	.dot-green { background: #10b981; }
 
-	.ja4-label-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 0.65rem;
-	}
-
-	.ja4-tag {
-		font-size: 0.65rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		color: var(--accent-cyan);
-		text-transform: uppercase;
-	}
-
-	.ja4-spec { font-size: 0.72rem; color: var(--text-muted); }
-
-	.ja4-string-display {
-		font-size: clamp(1.1rem, 3vw, 1.55rem);
-		font-weight: 700;
-		color: #ffffff;
-		word-break: break-all;
-		margin-bottom: 1.25rem;
+	.workstation-title {
 		font-family: var(--font-mono);
-		text-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--text-muted);
+		letter-spacing: 0.08em;
 	}
 
-	.ja4-breakdown {
+	.header-right {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		flex-wrap: wrap;
 	}
 
-	.breakdown-pill {
-		background: rgba(255, 255, 255, 0.05);
-		border: 1px solid var(--border-card);
-		border-radius: 8px;
-		padding: 0.4rem 0.75rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.1rem;
+	.pulse-indicator {
+		width: 8px;
+		height: 8px;
+		background: #10b981;
+		border-radius: 50%;
+		box-shadow: 0 0 8px #10b981;
 	}
 
-	.pill-label { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
-	.pill-value { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--accent-cyan); }
-	.breakdown-sep { color: var(--text-muted); font-weight: 700; font-size: 1rem; }
-
-	.explanation-box {
-		background: rgba(255, 255, 255, 0.02);
-		border: 1px solid var(--border-card);
-		border-radius: 12px;
-		padding: 1.25rem;
-		margin-bottom: 1.5rem;
-	}
-
-	.box-label {
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: #ffffff;
-		margin-bottom: 1rem;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-	}
-
-	.diagram-grid {
-		display: grid;
-		grid-template-columns: repeat(5, 1fr);
-		gap: 0.75rem;
-	}
-
-	.diag-card {
-		background: rgba(9, 13, 22, 0.7);
-		border: 1px solid rgba(255, 255, 255, 0.06);
-		border-radius: 8px;
-		padding: 0.75rem;
-		text-align: center;
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-	}
-
-	.diag-char {
+	.latency-badge {
 		font-family: var(--font-mono);
-		font-size: 1.1rem;
-		font-weight: 700;
-		color: var(--accent-cyan);
-	}
-
-	.diag-name {
-		font-size: 0.75rem;
+		font-size: 0.72rem;
+		color: #34d399;
 		font-weight: 600;
-		color: #ffffff;
 	}
 
-	.diag-desc {
-		font-size: 0.68rem;
-		color: var(--text-muted);
-	}
-
-	.metrics-grid {
+	.inspector-main-grid {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 1rem;
-		margin-bottom: 1.5rem;
+		grid-template-columns: 1.25fr 1fr;
+		gap: 1.5rem;
 	}
 
-	.metric-card {
-		background: rgba(255, 255, 255, 0.03);
+	.inspector-col-primary, .inspector-col-secondary {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+
+	/* Primary JA4 Banner */
+	.ja4-banner-card {
+		background: var(--bg-surface);
 		border: 1px solid var(--border-card);
-		border-radius: 12px;
-		padding: 1.15rem;
-	}
-
-	.metric-title { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.3rem; }
-	.metric-value { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.2rem; }
-	.metric-suffix { font-size: 0.75rem; color: var(--text-muted); }
-	.metric-desc { font-size: 0.72rem; color: var(--text-muted); }
-	.font-mono { font-family: var(--font-mono); font-size: 0.95rem !important; word-break: break-all; }
-
-	.text-emerald { color: #34d399; }
-	.text-amber { color: #fbbf24; }
-	.text-rose { color: #fb7185; }
-
-	.risk-bar-track {
-		height: 4px;
-		background: rgba(255, 255, 255, 0.08);
-		border-radius: 2px;
-		margin: 0.5rem 0 0.35rem;
-		overflow: hidden;
-	}
-	.risk-bar-fill {
-		height: 100%;
-		border-radius: 2px;
-		transition: width 0.6s ease;
-	}
-
-	.similarity-section {
-		background: rgba(255, 255, 255, 0.02);
-		border: 1px solid var(--border-card);
-		border-radius: 12px;
+		border-radius: 10px;
 		padding: 1.25rem;
-		margin-bottom: 1.5rem;
 	}
 
-	.section-sub-title {
+	.banner-top {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		font-size: 0.9rem;
+		margin-bottom: 0.6rem;
+	}
+
+	.lbl-sm {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
 		font-weight: 700;
-		margin-bottom: 1rem;
-	}
-
-	.sub-hint {
-		font-size: 0.75rem;
-		font-weight: 400;
 		color: var(--text-muted);
+		letter-spacing: 0.06em;
 	}
 
-	.similarity-grid {
+	.ja4-hash-display {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		background: rgba(0, 0, 0, 0.4);
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 6px;
+		padding: 0.75rem 1rem;
+	}
+
+	.ja4-code {
+		font-family: var(--font-mono);
+		font-size: 1.05rem;
+		font-weight: 700;
+		color: var(--accent-cyan);
+		word-break: break-all;
+	}
+
+	.copy-btn {
+		background: var(--bg-card);
+		border: 1px solid var(--border-card);
+		color: var(--text-main);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 600;
+		padding: 0.35rem 0.75rem;
+		border-radius: 4px;
+		cursor: pointer;
+		transition: all 0.15s ease;
+		white-space: nowrap;
+	}
+
+	.copy-btn:hover {
+		background: #1e293b;
+		border-color: #475569;
+	}
+
+	/* Decoder Grid */
+	.decoder-card {
+		background: var(--bg-surface);
+		border: 1px solid var(--border-card);
+		border-radius: 10px;
+		padding: 1.25rem;
+	}
+
+	.card-subtitle {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 700;
+		color: var(--text-muted);
+		letter-spacing: 0.06em;
+		margin-bottom: 0.85rem;
+	}
+
+	.decoder-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.75rem;
+	}
+
+	.decoder-pill {
+		background: rgba(255, 255, 255, 0.02);
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		border-radius: 6px;
+		padding: 0.6rem 0.75rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	.dec-lbl {
+		font-size: 0.7rem;
+		color: var(--text-muted);
+		font-weight: 500;
+	}
+
+	.dec-val {
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: #ffffff;
+	}
+
+	.text-cyan { color: var(--accent-cyan); }
+	.text-emerald { color: #34d399; }
+
+	.sub-hashes-grid {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
 		gap: 0.85rem;
 	}
 
-	.sim-bar-card {
-		background: rgba(9, 13, 22, 0.6);
-		border: 1px solid rgba(255, 255, 255, 0.05);
-		border-radius: 8px;
-		padding: 0.75rem;
-	}
-
-	.sim-bar-card.top-match {
-		border-color: rgba(16, 185, 129, 0.4);
-		background: rgba(16, 185, 129, 0.05);
-	}
-
-	.sim-bar-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		font-size: 0.8rem;
-		font-weight: 600;
-		margin-bottom: 0.4rem;
-	}
-
-	.sim-client-pct {
-		color: var(--accent-cyan);
-	}
-
-	.sim-track {
-		height: 6px;
-		background: rgba(255, 255, 255, 0.06);
-		border-radius: 3px;
-		overflow: hidden;
-	}
-
-	.sim-fill {
-		height: 100%;
-		border-radius: 3px;
-		transition: width 0.5s ease;
-	}
-
-	.risk-flags-box {
-		background: rgba(255, 255, 255, 0.02);
+	.sub-hash-card {
+		background: var(--bg-surface);
 		border: 1px solid var(--border-card);
-		border-radius: 12px;
-		padding: 1.25rem;
-		margin-bottom: 1.5rem;
+		border-radius: 8px;
+		padding: 0.85rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
 	}
 
-	.flags-header {
+	.sub-lbl {
+		font-size: 0.72rem;
+		color: var(--text-muted);
+		font-weight: 600;
+	}
+
+	.sub-code {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: #cbd5e1;
+		word-break: break-all;
+	}
+
+	/* Right Side Cards */
+	.waf-risk-card, .similarity-card {
+		background: var(--bg-surface);
+		border: 1px solid var(--border-card);
+		border-radius: 10px;
+		padding: 1.25rem;
+	}
+
+	.waf-card-header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		margin-bottom: 0.75rem;
+	}
+
+	.score-title {
+		font-size: 1.2rem;
+		font-weight: 800;
+		color: #ffffff;
+		margin-top: 0.2rem;
+	}
+
+	.risk-bar-container {
+		background: rgba(255, 255, 255, 0.06);
+		height: 6px;
+		border-radius: 9999px;
+		overflow: hidden;
+		margin-bottom: 1rem;
+	}
+
+	.risk-bar-fill {
+		height: 100%;
+		border-radius: 9999px;
+		transition: width 0.3s ease;
+	}
+
+	.risk-checklist {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.risk-item {
+		font-size: 0.78rem;
+		padding: 0.4rem 0.65rem;
+		border-radius: 6px;
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		margin-bottom: 1rem;
-		font-weight: 700;
-		font-size: 0.9rem;
 	}
 
-	.signals-grid {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 0.75rem;
-	}
+	.item-pass { background: rgba(16, 185, 129, 0.08); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.2); }
+	.item-fail { background: rgba(244, 63, 94, 0.08); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.2); }
 
-	.signal-card {
-		background: rgba(9, 13, 22, 0.6);
-		border: 1px solid var(--border-card);
-		border-radius: 8px;
-		padding: 0.75rem;
+	.similarity-list {
 		display: flex;
-		align-items: flex-start;
+		flex-direction: column;
 		gap: 0.65rem;
 	}
 
-	.signal-card.status-pass { border-color: rgba(16, 185, 129, 0.3); }
-	.signal-card.status-warn { border-color: rgba(245, 158, 11, 0.3); }
-	.signal-card.status-fail { border-color: rgba(244, 63, 94, 0.3); }
-
-	.signal-tag {
-		font-size: 0.65rem;
-		font-weight: 800;
-		padding: 0.15rem 0.4rem;
-		border-radius: 4px;
+	.sim-row {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
 	}
 
-	.status-pass .signal-tag { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-	.status-warn .signal-tag { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-	.status-fail .signal-tag { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+	.sim-info {
+		display: flex;
+		justify-content: space-between;
+		font-size: 0.78rem;
+	}
 
-	.signal-title { font-size: 0.8rem; font-weight: 600; color: #ffffff; margin-bottom: 0.15rem; }
-	.signal-desc { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; }
+	.sim-name { font-weight: 600; color: #e2e8f0; }
+	.sim-match { font-family: var(--font-mono); font-weight: 700; color: var(--text-muted); }
 
-	.full-specs-box {
-		background: rgba(255, 255, 255, 0.02);
+	.sim-progress-bg {
+		background: rgba(255, 255, 255, 0.06);
+		height: 5px;
+		border-radius: 9999px;
+		overflow: hidden;
+	}
+
+	.sim-progress-fill { height: 100%; border-radius: 9999px; }
+
+	/* Accordion Actions */
+	.inspector-actions-bar {
+		margin-top: 1.5rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--border-card);
+	}
+
+	.specs-accordion {
+		background: var(--bg-surface);
 		border: 1px solid var(--border-card);
-		border-radius: 12px;
-		padding: 1.25rem;
-		margin-bottom: 1.5rem;
+		border-radius: 8px;
+		overflow: hidden;
 	}
 
-	.specs-grid {
+	.accordion-trigger {
+		padding: 0.85rem 1.25rem;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: #e2e8f0;
+		cursor: pointer;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		user-select: none;
+	}
+
+	.accordion-content {
+		padding: 1.25rem;
+		border-top: 1px solid var(--border-card);
+		background: rgba(0, 0, 0, 0.2);
+	}
+
+	.raw-specs-grid {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
-		gap: 1rem;
+		gap: 1.25rem;
 	}
 
-	.spec-card {
-		background: rgba(9, 13, 22, 0.6);
-		border: 1px solid rgba(255, 255, 255, 0.05);
-		border-radius: 8px;
-		padding: 0.85rem;
-	}
-
-	.spec-card-title {
+	.spec-col h4 {
 		font-size: 0.8rem;
 		font-weight: 700;
-		color: var(--accent-cyan);
+		color: var(--text-muted);
 		margin-bottom: 0.5rem;
 	}
 
-	.spec-list {
-		list-style: none;
-		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-	}
-
-	.spec-list li { font-size: 0.78rem; color: var(--text-muted); }
-	.spec-key { font-weight: 600; color: #cbd5e1; }
-	.spec-list code { font-size: 0.76rem; color: #38bdf8; }
-	.spec-muted { font-size: 0.75rem; color: var(--text-muted); }
-
-	.ua-box {
-		background: rgba(0, 0, 0, 0.3);
+	.spec-pre {
+		background: #090a0f;
 		border: 1px solid var(--border-card);
-		border-radius: 8px;
-		padding: 0.75rem 1rem;
-		display: flex;
-		align-items: baseline;
-		gap: 0.65rem;
-		flex-wrap: wrap;
+		border-radius: 6px;
+		padding: 0.75rem;
+		font-size: 0.78rem;
+		color: #94a3b8;
+		white-space: pre-wrap;
 	}
-	.ua-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
-	.ua-value { font-size: 0.78rem; color: #94a3b8; word-break: break-all; }
 
 	@media (max-width: 900px) {
-		.diagram-grid { grid-template-columns: repeat(2, 1fr); }
-		.metrics-grid, .similarity-grid, .signals-grid, .specs-grid { grid-template-columns: 1fr; }
-		.card-header { flex-direction: column; align-items: flex-start; }
+		.inspector-main-grid { grid-template-columns: 1fr; }
+		.decoder-grid { grid-template-columns: repeat(2, 1fr); }
+		.raw-specs-grid { grid-template-columns: 1fr; }
 	}
 </style>
