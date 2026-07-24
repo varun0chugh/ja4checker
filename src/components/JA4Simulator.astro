@@ -10,7 +10,7 @@ import { FINGERPRINT_PRESETS } from '../lib/ja4-engine.js';
 			<p class="section-subtitle">Search known JA4 signatures, or interactively toggle TLS 1.3, ALPN, GREASE, and headers to see how JA4 dynamically changes.</p>
 		</div>
 
-		<!-- Feature 13: Searchable Database Input -->
+		<!-- Searchable Database Input -->
 		<div class="db-search-box">
 			<div class="search-input-wrapper">
 				<span class="search-icon">🔍</span>
@@ -28,17 +28,18 @@ import { FINGERPRINT_PRESETS } from '../lib/ja4-engine.js';
 		<div id="db-preset-list" class="preset-selector-row">
 			{Object.entries(FINGERPRINT_PRESETS).map(([key, item], index) => (
 				<button 
+					type="button"
 					class={`tab-btn ${index === 0 ? 'active' : ''}`}
 					data-key={key}
 					data-search={`${item.name} ${item.ja4} ${item.category} ${item.user_agent}`.toLowerCase()}
 				>
-					<span class="tab-dot" data-type={item.type}></span>
+					<span class="tab-dot" data-type={item.category}></span>
 					<span>{item.name}</span>
 				</button>
 			))}
 		</div>
 
-		<!-- Feature 14: Interactive Playground Toggles -->
+		<!-- Interactive Playground Toggles -->
 		<div class="playground-box">
 			<div class="playground-title">⚡ Interactive JA4 Signature Playground</div>
 			<div class="toggles-grid">
@@ -113,30 +114,88 @@ import { FINGERPRINT_PRESETS } from '../lib/ja4-engine.js';
 	</div>
 </section>
 
-<script is:inline>
+<script is:inline set:html={`
+	const presetsData = ${JSON.stringify(FINGERPRINT_PRESETS)};
+
 	document.addEventListener('DOMContentLoaded', () => {
 		const searchInput = document.getElementById('db-search-input');
 		const countTag = document.getElementById('db-search-count');
 		const tabs = document.querySelectorAll('.tab-btn');
+
+		const simTitle = document.getElementById('sim-title');
+		const simWafTag = document.getElementById('sim-waf-tag');
+		const simAlpnVal = document.getElementById('sim-alpn-val');
+		const simJa4 = document.getElementById('sim-ja4');
+		const simJa4h = document.getElementById('sim-ja4h');
+		const simUa = document.getElementById('sim-ua');
+		const simCiphers = document.getElementById('sim-ciphers');
+		const simExtensions = document.getElementById('sim-extensions');
+
+		function loadPreset(key) {
+			const data = presetsData[key];
+			if (!data) return;
+
+			// Highlight active tab button
+			tabs.forEach(t => {
+				if (t.getAttribute('data-key') === key) {
+					t.classList.add('active');
+				} else {
+					t.classList.remove('active');
+				}
+			});
+
+			if (simTitle) simTitle.textContent = data.name;
+			if (simWafTag) {
+				simWafTag.textContent = 'WAF STATUS: ' + data.waf_result;
+				simWafTag.className = 'badge ' + (data.waf_result.includes('PASS') ? 'badge-emerald' : 'badge-rose');
+			}
+			if (simAlpnVal) simAlpnVal.textContent = data.alpn;
+			if (simJa4) simJa4.textContent = data.ja4;
+			if (simJa4h) simJa4h.textContent = data.ja4h;
+			if (simUa) simUa.textContent = data.user_agent;
+
+			if (simCiphers && data.ciphers) {
+				simCiphers.innerHTML = data.ciphers.map(c => '<li><code>' + c + '</code></li>').join('');
+			}
+			if (simExtensions && data.extensions) {
+				simExtensions.innerHTML = data.extensions.map(e => '<li><code>' + e + '</code></li>').join('');
+			}
+		}
+
+		// Add click event listener to each preset button tab
+		tabs.forEach(tab => {
+			tab.addEventListener('click', (e) => {
+				e.preventDefault();
+				const key = tab.getAttribute('data-key');
+				loadPreset(key);
+			});
+		});
 
 		// Database Search Filter
 		if (searchInput) {
 			searchInput.addEventListener('input', (e) => {
 				const q = e.target.value.toLowerCase().trim();
 				let visibleCount = 0;
+				let firstVisibleKey = null;
 
 				tabs.forEach(tab => {
 					const searchData = tab.getAttribute('data-search') || '';
 					if (searchData.includes(q)) {
 						tab.style.display = 'inline-flex';
 						visibleCount++;
+						if (!firstVisibleKey) firstVisibleKey = tab.getAttribute('data-key');
 					} else {
 						tab.style.display = 'none';
 					}
 				});
 
 				if (countTag) {
-					countTag.textContent = `Showing ${visibleCount} presets`;
+					countTag.textContent = 'Showing ' + visibleCount + ' presets';
+				}
+
+				// If search returns results and current selection is hidden, auto-select first visible match
+				if (firstVisibleKey && q.length > 0) {
+					loadPreset(firstVisibleKey);
 				}
 			});
 		}
@@ -161,17 +220,18 @@ import { FINGERPRINT_PRESETS } from '../lib/ja4-engine.js';
 			const ciphers = isGrease ? '15' : '09';
 			const alpn = isH2 ? 'h2' : 'h1';
 
-			const ja4A = `${proto}${ver}${sni}${ciphers}${alpn}`;
+			const ja4A = proto + ver + sni + ciphers + alpn;
 			const ja4B = isGrease ? '8daaf6152771' : 'e7c8b9a01234';
 			const ja4C = isGrease ? '000000000000' : '7a6b5c4d3e2f';
 
-			pgJa4.textContent = `${ja4A}_${ja4B}_${ja4C}`;
+			pgJa4.textContent = ja4A + '_' + ja4B + '_' + ja4C;
 		}
 
 		[pgTls13, pgH2, pgSni, pgGrease].forEach(el => {
 			if (el) el.addEventListener('change', updatePlayground);
 		});
 	});
+`}>
 </script>
 
 <style>
@@ -231,20 +291,28 @@ import { FINGERPRINT_PRESETS } from '../lib/ja4-engine.js';
 		background: rgba(255, 255, 255, 0.04);
 		border: 1px solid var(--border-card);
 		color: var(--text-muted);
-		padding: 0.45rem 0.75rem;
+		padding: 0.5rem 0.85rem;
 		border-radius: 8px;
-		font-size: 0.8rem;
-		font-weight: 500;
+		font-size: 0.82rem;
+		font-weight: 600;
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
+		transition: all 0.2s ease;
+	}
+
+	.tab-btn:hover {
+		background: rgba(255, 255, 255, 0.08);
+		color: #ffffff;
+		border-color: rgba(255, 255, 255, 0.2);
 	}
 
 	.tab-btn.active {
 		background: rgba(6, 182, 212, 0.15);
-		border-color: rgba(6, 182, 212, 0.4);
+		border-color: rgba(6, 182, 212, 0.5);
 		color: #ffffff;
+		box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
 	}
 
 	.tab-dot {
