@@ -1,0 +1,138 @@
+---
+const faqs = [
+  {
+    q: "What is JA4 / TLS Client Hello Fingerprinting?",
+    a: "JA4 is an open specification created by FoxIO that converts a client's TLS Client Hello handshake parameters (supported ciphers, ALPN, elliptic curves, extensions) into a standardized 36-character string. Web Application Firewalls (Cloudflare, Akamai, Datadome, PerimeterX) use JA4 fingerprints to identify modern web browsers, bots, and automated scripts before HTTP headers are even processed."
+  },
+  {
+    q: "Why does my Python script get blocked with a Cloudflare 403 Forbidden error even with a Chrome User-Agent?",
+    a: "Modern WAFs perform User-Agent vs TLS Fingerprint Mismatch Detection. Standard Python libraries (requests, urllib3, httpx) use Python's underlying OpenSSL library, which orders ciphers differently than Chrome's BoringSSL engine and lacks GREASE values. When Cloudflare receives a request claiming to be Chrome 139 but bearing an OpenSSL TLS fingerprint, it flags a security mismatch and blocks the request instantly."
+  },
+  {
+    q: "How does JA4Checker help me debug and fix WAF block points?",
+    a: "JA4Checker provides an instant diagnostic suite: 1) Live JA4/JA4H/JA4T string calculation, 2) A Browser Similarity Score matching your client against Chrome, Edge, Safari, and Firefox, 3) A WAF Bot Risk Checklist highlighting missing headers or cipher anomalies, 4) A Side-by-Side Fingerprint Diff tool, and 5) Code snippets showing how to switch to stealth clients like curl_cffi in Python."
+  },
+  {
+    q: "What is the difference between JA4, JA4H, and JA4T?",
+    a: "JA4 inspects the TLS Client Hello handshake (ciphers, extensions, ALPN). JA4H inspects HTTP request behavior (HTTP method, version, cookie state, Accept-Language, and header ordering). JA4T inspects TCP layer characteristics (TCP window size, scale factor, and options). Combined, the JA4+ suite provides a complete 3-layer fingerprint of the client."
+  },
+  {
+    q: "How do I query this microservice via Terminal CLI or inside CI/CD scripts?",
+    a: "You can query our headless microservice endpoints directly using cURL or HTTP requests: 'curl -s https://ja4checker.com/api/ja4' for plaintext JA4 string, 'curl -s https://ja4checker.com/api/inspect' for a formatted terminal report, or 'curl -s https://ja4checker.com/api/json' for structured JSON data."
+  },
+  {
+    q: "Is JA4Checker free and open-source?",
+    a: "Yes! JA4Checker is a 100% free, developer-first microservice hosted on Cloudflare Workers edge runtime for sub-20ms global execution. All code is open-source and hosted on GitHub."
+  }
+];
+---
+
+<section id="faq" class="faq-section">
+	<div class="glass-card">
+		<div class="section-title-group text-center">
+			<span class="section-badge">FREQUENTLY ASKED QUESTIONS</span>
+			<h2 class="section-title">Microservice Purpose & FAQ</h2>
+			<p class="section-subtitle">Everything you need to know about JA4 fingerprinting, Cloudflare 403 debugging, and client stealth techniques.</p>
+		</div>
+
+		<!-- Accordion Container -->
+		<div class="accordion-container">
+			{faqs.map((faq, idx) => (
+				<details class="faq-item" open={idx === 0}>
+					<summary class="faq-question">
+						<span class="q-icon">❓</span>
+						<span class="q-text">{faq.q}</span>
+						<span class="arrow-icon">▼</span>
+					</summary>
+					<div class="faq-answer">
+						<p>{faq.a}</p>
+					</div>
+				</details>
+			))}
+		</div>
+	</div>
+</section>
+
+<!-- JSON-LD FAQPage Schema for Google & Bing Search Engines -->
+<script type="application/ld+json" set:html={JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map(f => ({
+    "@type": "Question",
+    "name": f.q,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": f.a
+    }
+  }))
+})}>
+</script>
+
+<style>
+	.faq-section { margin: 2.5rem 0; }
+
+	.section-title-group {
+		max-width: 680px;
+		margin: 0 auto 2rem;
+		text-align: center;
+	}
+
+	.accordion-container {
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+	}
+
+	.faq-item {
+		background: rgba(9, 13, 22, 0.85);
+		border: 1px solid var(--border-card);
+		border-radius: 10px;
+		overflow: hidden;
+		transition: all 0.2s ease;
+	}
+
+	.faq-item[open] {
+		border-color: rgba(6, 182, 212, 0.35);
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+	}
+
+	.faq-question {
+		padding: 1rem 1.25rem;
+		font-size: 0.95rem;
+		font-weight: 700;
+		color: #ffffff;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		list-style: none;
+		user-select: none;
+	}
+
+	.faq-question::-webkit-details-marker {
+		display: none;
+	}
+
+	.q-icon { font-size: 1rem; }
+	.q-text { flex: 1; }
+
+	.arrow-icon {
+		font-size: 0.7rem;
+		color: var(--accent-cyan);
+		transition: transform 0.2s ease;
+	}
+
+	.faq-item[open] .arrow-icon {
+		transform: rotate(180deg);
+	}
+
+	.faq-answer {
+		padding: 0 1.25rem 1.25rem 3rem;
+		font-size: 0.88rem;
+		color: var(--text-muted);
+		line-height: 1.65;
+		border-top: 1px solid rgba(255, 255, 255, 0.04);
+		margin-top: 0.5rem;
+		padding-top: 0.75rem;
+	}
+</style>
