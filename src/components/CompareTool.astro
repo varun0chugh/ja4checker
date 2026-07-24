@@ -6,100 +6,113 @@ const presetKeys = Object.keys(FINGERPRINT_PRESETS);
 <section id="compare" class="compare-section">
 	<div class="glass-card">
 		<div class="section-title-group">
-			<span class="section-badge">SIDE-BY-SIDE COMPARISON TOOL</span>
-			<h2 class="section-title">Compare Two Client Fingerprints</h2>
-			<p class="section-subtitle">Select any two client profiles to see exact differences in JA4 strings, cipher suite ordering, extensions, and WAF outcomes.</p>
+			<span class="section-badge">SIDE-BY-SIDE FINGERPRINT DIFF TOOL</span>
+			<h2 class="section-title">Compare Client Signatures</h2>
+			<p class="section-subtitle">Select a reference browser and an automated client to compare TLS handshakes, HTTP behavior, and WAF block outcomes.</p>
 		</div>
 
 		<!-- Selector Controls -->
 		<div class="compare-controls">
-			<div class="control-col">
-				<label class="control-label">Target Client A (Reference Browser)</label>
+			<div class="control-box">
+				<label class="control-label" for="compare-select-a">Client A (Reference Browser)</label>
 				<select id="compare-select-a" class="custom-select">
 					{presetKeys.map(k => (
 						<option value={k} selected={k === 'chrome-139-mac'}>
-							{FINGERPRINT_PRESETS[k].name} [{FINGERPRINT_PRESETS[k].category}]
+							{FINGERPRINT_PRESETS[k].name} ({FINGERPRINT_PRESETS[k].category})
 						</option>
 					))}
 				</select>
 			</div>
 
-			<div class="vs-divider">VS</div>
+			<div class="vs-badge">VS</div>
 
-			<div class="control-col">
-				<label class="control-label">Target Client B (Automated Client / Script)</label>
+			<div class="control-box">
+				<label class="control-label" for="compare-select-b">Client B (Automation Script / Tool)</label>
 				<select id="compare-select-b" class="custom-select">
 					{presetKeys.map(k => (
 						<option value={k} selected={k === 'python-requests'}>
-							{FINGERPRINT_PRESETS[k].name} [{FINGERPRINT_PRESETS[k].category}]
+							{FINGERPRINT_PRESETS[k].name} ({FINGERPRINT_PRESETS[k].category})
 						</option>
 					))}
 				</select>
 			</div>
 		</div>
 
-		<!-- Diff Results Table Container -->
-		<div id="compare-results" class="compare-results-box">
-			<div class="compare-header-grid">
-				<div id="comp-name-a" class="comp-col-name text-cyan">Chrome 139 (macOS)</div>
-				<div class="comp-col-status">COMPARISON RESULT</div>
-				<div id="comp-name-b" class="comp-col-name text-rose">Python 3.11 (requests)</div>
+		<!-- Main Comparison Card Grid -->
+		<div class="compare-grid">
+			<!-- Client A Column Card -->
+			<div class="client-column-card card-a">
+				<div class="client-column-header">
+					<span class="client-tag tag-a">CLIENT A</span>
+					<h3 id="comp-title-a" class="client-title">Chrome 139 (macOS / Windows 11)</h3>
+					<div id="comp-waf-a" class="waf-status-badge status-pass">PASS (100% Legitimate Browser)</div>
+				</div>
+				<div class="client-specs-list">
+					<div class="spec-item">
+						<span class="spec-lbl">JA4 Fingerprint</span>
+						<code id="comp-ja4-a" class="spec-code text-cyan">t13d1516h2_8daaf6152771_000000000000</code>
+					</div>
+					<div class="spec-item">
+						<span class="spec-lbl">JA4H (HTTP Fingerprint)</span>
+						<code id="comp-ja4h-a" class="spec-code">ge20cn0011_3a41b52c00e1</code>
+					</div>
+					<div class="spec-item">
+						<span class="spec-lbl">ALPN Protocol</span>
+						<span id="comp-alpn-a" class="spec-val">h2 (HTTP/2)</span>
+					</div>
+					<div class="spec-item">
+						<span class="spec-lbl">GREASE Extensions</span>
+						<span id="comp-grease-a" class="spec-val text-emerald">Supported (0x0a0a)</span>
+					</div>
+					<div class="spec-item">
+						<span class="spec-lbl">Cipher Suite Count</span>
+						<span id="comp-ciphers-a" class="spec-val">15 Ciphers</span>
+					</div>
+				</div>
 			</div>
 
-			<div class="diff-table">
-				<div class="diff-row">
-					<div class="diff-cell cell-a">
-						<span class="diff-label">JA4 String:</span>
-						<code>t13d1516h2_8daaf6152771_000000000000</code>
-					</div>
-					<div class="diff-cell cell-mid">
-						<span class="diff-badge diff-bad">DIFFERENT ✗</span>
-					</div>
-					<div class="diff-cell cell-b">
-						<span class="diff-label">JA4 String:</span>
-						<code>t13d1309h1_e7c8b9a01234_7a6b5c4d3e2f</code>
-					</div>
+			<!-- Comparison Summary Center Pill -->
+			<div class="diff-summary-panel">
+				<div class="panel-header">DIFFERENCE ANALYSIS</div>
+				<div id="diff-status-box" class="diff-status-box status-diff">
+					<span id="diff-status-icon" class="status-icon">⚠️</span>
+					<span id="diff-status-text" class="status-text">SIGNATURE MISMATCH</span>
 				</div>
-
-				<div class="diff-row">
-					<div class="diff-cell cell-a">
-						<span class="diff-label">ALPN Protocol:</span>
-						<span class="badge badge-cyan">h2</span>
-					</div>
-					<div class="diff-cell cell-mid">
-						<span class="diff-badge diff-bad">ALPN MISMATCH ✗</span>
-					</div>
-					<div class="diff-cell cell-b">
-						<span class="diff-label">ALPN Protocol:</span>
-						<span class="badge badge-rose">http/1.1</span>
-					</div>
+				<div id="diff-checklist" class="diff-checklist">
+					<div class="check-item bad">❌ JA4 Hash Mismatch</div>
+					<div class="check-item bad">❌ JA4H Header Mismatch</div>
+					<div class="check-item bad">❌ ALPN Protocol Mismatch</div>
+					<div class="check-item bad">❌ Missing GREASE Extensions</div>
 				</div>
+			</div>
 
-				<div class="diff-row">
-					<div class="diff-cell cell-a">
-						<span class="diff-label">GREASE Extensions:</span>
-						<span class="text-emerald">Present (0x0a0a)</span>
-					</div>
-					<div class="diff-cell cell-mid">
-						<span class="diff-badge diff-bad">MISSING GREASE ✗</span>
-					</div>
-					<div class="diff-cell cell-b">
-						<span class="diff-label">GREASE Extensions:</span>
-						<span class="text-rose">Missing</span>
-					</div>
+			<!-- Client B Column Card -->
+			<div class="client-column-card card-b">
+				<div class="client-column-header">
+					<span class="client-tag tag-b">CLIENT B</span>
+					<h3 id="comp-title-b" class="client-title">Python 3.11 (requests + urllib3)</h3>
+					<div id="comp-waf-b" class="waf-status-badge status-block">BLOCKED BY CLOUDFLARE</div>
 				</div>
-
-				<div class="diff-row">
-					<div class="diff-cell cell-a">
-						<span class="diff-label">WAF Outcome:</span>
-						<span class="text-emerald">PASS</span>
+				<div class="client-specs-list">
+					<div class="spec-item">
+						<span class="spec-lbl">JA4 Fingerprint</span>
+						<code id="comp-ja4-b" class="spec-code text-rose">t13d1309h1_e7c8b9a01234_7a6b5c4d3e2f</code>
 					</div>
-					<div class="diff-cell cell-mid">
-						<span class="diff-badge diff-bad">WAF BLOCK ✗</span>
+					<div class="spec-item">
+						<span class="spec-lbl">JA4H (HTTP Fingerprint)</span>
+						<code id="comp-ja4h-b" class="spec-code">ge11nn0004_112233445566</code>
 					</div>
-					<div class="diff-cell cell-b">
-						<span class="diff-label">WAF Outcome:</span>
-						<span class="text-rose">BLOCKED BY CLOUDFLARE</span>
+					<div class="spec-item">
+						<span class="spec-lbl">ALPN Protocol</span>
+						<span id="comp-alpn-b" class="spec-val text-amber">http/1.1</span>
+					</div>
+					<div class="spec-item">
+						<span class="spec-lbl">GREASE Extensions</span>
+						<span id="comp-grease-b" class="spec-val text-rose">Missing</span>
+					</div>
+					<div class="spec-item">
+						<span class="spec-lbl">Cipher Suite Count</span>
+						<span id="comp-ciphers-b" class="spec-val">9 Ciphers</span>
 					</div>
 				</div>
 			</div>
@@ -111,11 +124,31 @@ const presetKeys = Object.keys(FINGERPRINT_PRESETS);
 	document.addEventListener('DOMContentLoaded', () => {
 		const selectA = document.getElementById('compare-select-a');
 		const selectB = document.getElementById('compare-select-b');
-		const nameA = document.getElementById('comp-name-a');
-		const nameB = document.getElementById('comp-name-b');
-		const resultsBox = document.getElementById('compare-results');
+
+		const titleA = document.getElementById('comp-title-a');
+		const titleB = document.getElementById('comp-title-b');
+		const wafA = document.getElementById('comp-waf-a');
+		const wafB = document.getElementById('comp-waf-b');
+
+		const ja4A = document.getElementById('comp-ja4-a');
+		const ja4B = document.getElementById('comp-ja4-b');
+		const ja4hA = document.getElementById('comp-ja4h-a');
+		const ja4hB = document.getElementById('comp-ja4h-b');
+
+		const alpnA = document.getElementById('comp-alpn-a');
+		const alpnB = document.getElementById('comp-alpn-b');
+		const greaseA = document.getElementById('comp-grease-a');
+		const greaseB = document.getElementById('comp-grease-b');
+		const ciphersA = document.getElementById('comp-ciphers-a');
+		const ciphersB = document.getElementById('comp-ciphers-b');
+
+		const statusBox = document.getElementById('diff-status-box');
+		const statusIcon = document.getElementById('diff-status-icon');
+		const statusText = document.getElementById('diff-status-text');
+		const checklist = document.getElementById('diff-checklist');
 
 		async function runComparison() {
+			if (!selectA || !selectB) return;
 			const aVal = selectA.value;
 			const bVal = selectB.value;
 			
@@ -123,31 +156,58 @@ const presetKeys = Object.keys(FINGERPRINT_PRESETS);
 				const res = await fetch(`/api/compare?a=${aVal}&b=${bVal}`);
 				const data = await res.json();
 				
-				if (nameA) nameA.textContent = data.nameA;
-				if (nameB) nameB.textContent = data.nameB;
+				if (titleA) titleA.textContent = data.nameA;
+				if (titleB) titleB.textContent = data.nameB;
 
-				const diffTable = resultsBox.querySelector('.diff-table');
-				if (diffTable && data.diffs) {
-					diffTable.innerHTML = data.diffs.map(d => `
-						<div class="diff-row">
-							<div class="diff-cell cell-a">
-								<span class="diff-label">${d.field}:</span>
-								<code>${d.valA}</code>
-							</div>
-							<div class="diff-cell cell-mid">
-								<span class="diff-badge ${d.match ? 'diff-good' : 'diff-bad'}">
-									${d.match ? 'MATCH ✓' : 'DIFFERENT ✗'}
-								</span>
-							</div>
-							<div class="diff-cell cell-b">
-								<span class="diff-label">${d.field}:</span>
-								<code>${d.valB}</code>
-							</div>
+				if (wafA) {
+					wafA.textContent = data.wafResultA || 'PASS';
+					wafA.className = `waf-status-badge ${String(data.wafResultA).includes('PASS') ? 'status-pass' : 'status-block'}`;
+				}
+				if (wafB) {
+					wafB.textContent = data.wafResultB || 'BLOCKED BY WAF';
+					wafB.className = `waf-status-badge ${String(data.wafResultB).includes('PASS') ? 'status-pass' : 'status-block'}`;
+				}
+
+				// Find diff items from response
+				const diffs = data.diffs || [];
+				const getDiff = (name) => diffs.find(d => d.field === name) || {};
+
+				const dJa4 = getDiff('JA4 String');
+				const dAlpn = getDiff('ALPN Protocol');
+				const dGrease = getDiff('GREASE Extensions');
+				const dJa4h = getDiff('JA4H (HTTP Fingerprint)');
+
+				if (ja4A) ja4A.textContent = dJa4.valA || '—';
+				if (ja4B) ja4B.textContent = dJa4.valB || '—';
+
+				if (ja4hA) ja4hA.textContent = dJa4h.valA || '—';
+				if (ja4hB) ja4hB.textContent = dJa4h.valB || '—';
+
+				if (alpnA) alpnA.textContent = dAlpn.valA || '—';
+				if (alpnB) alpnB.textContent = dAlpn.valB || '—';
+
+				if (greaseA) greaseA.textContent = dGrease.valA || '—';
+				if (greaseB) greaseB.textContent = dGrease.valB || '—';
+
+				if (data.isIdentical) {
+					if (statusBox) statusBox.className = 'diff-status-box status-match';
+					if (statusIcon) statusIcon.textContent = '✅';
+					if (statusText) statusText.textContent = 'IDENTICAL SIGNATURE';
+				} else {
+					if (statusBox) statusBox.className = 'diff-status-box status-diff';
+					if (statusIcon) statusIcon.textContent = '⚠️';
+					if (statusText) statusText.textContent = 'SIGNATURE MISMATCH';
+				}
+
+				if (checklist) {
+					checklist.innerHTML = diffs.map(d => `
+						<div class="check-item ${d.match ? 'good' : 'bad'}">
+							${d.match ? '✓' : '❌'} ${d.field}: ${d.match ? 'Identical Match' : 'Different'}
 						</div>
 					`).join('');
 				}
 			} catch {
-				// ignore
+				// fallback
 			}
 		}
 
@@ -163,17 +223,19 @@ const presetKeys = Object.keys(FINGERPRINT_PRESETS);
 		display: flex;
 		align-items: center;
 		gap: 1.25rem;
-		margin-bottom: 1.5rem;
+		margin-bottom: 2rem;
 	}
 
-	.control-col { flex: 1; }
+	.control-box { flex: 1; }
 
 	.control-label {
 		display: block;
 		font-size: 0.8rem;
-		font-weight: 600;
+		font-weight: 700;
 		color: var(--text-muted);
-		margin-bottom: 0.4rem;
+		margin-bottom: 0.45rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
 	}
 
 	.custom-select {
@@ -181,138 +243,188 @@ const presetKeys = Object.keys(FINGERPRINT_PRESETS);
 		background: rgba(9, 13, 22, 0.9);
 		border: 1px solid var(--border-card);
 		border-radius: 8px;
-		color: var(--text-main);
-		padding: 0.65rem 0.85rem;
-		font-size: 0.88rem;
-		font-weight: 500;
+		color: #ffffff;
+		padding: 0.75rem 1rem;
+		font-size: 0.9rem;
+		font-weight: 600;
 		outline: none;
+		cursor: pointer;
 	}
 
 	.custom-select:focus {
 		border-color: var(--accent-cyan);
 	}
 
-	.vs-divider {
-		font-weight: 800;
-		font-size: 0.9rem;
+	.vs-badge {
+		font-weight: 900;
+		font-size: 0.85rem;
 		color: var(--accent-cyan);
-		background: rgba(6, 182, 212, 0.1);
-		border: 1px solid rgba(6, 182, 212, 0.25);
-		width: 36px;
-		height: 36px;
+		background: rgba(6, 182, 212, 0.12);
+		border: 1px solid rgba(6, 182, 212, 0.3);
+		width: 42px;
+		height: 42px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		border-radius: 50%;
-		margin-top: 1.25rem;
+		margin-top: 1.35rem;
 		flex-shrink: 0;
 	}
 
-	.compare-results-box {
+	.compare-grid {
+		display: grid;
+		grid-template-columns: 1fr 240px 1fr;
+		gap: 1.25rem;
+		align-items: stretch;
+	}
+
+	.client-column-card {
 		background: rgba(9, 13, 22, 0.85);
 		border: 1px solid var(--border-card);
 		border-radius: 12px;
-		padding: 1.25rem;
-	}
-
-	.compare-header-grid {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1fr);
-		align-items: center;
-		text-align: center;
-		margin-bottom: 1rem;
-		padding-bottom: 0.75rem;
-		border-bottom: 1px solid var(--border-card);
-		gap: 1rem;
-	}
-
-	.comp-col-name {
-		font-size: 1rem;
-		font-weight: 700;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.comp-col-name.text-cyan { color: var(--accent-cyan); text-align: left; }
-	.comp-col-name.text-rose { color: #fb7185; text-align: right; }
-
-	.comp-col-status {
-		font-size: 0.7rem;
-		font-weight: 800;
-		color: var(--text-muted);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-
-	.diff-table {
+		padding: 1.5rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
 	}
 
-	.diff-row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1fr);
-		align-items: center;
-		background: rgba(255, 255, 255, 0.02);
-		border: 1px solid rgba(255, 255, 255, 0.05);
-		border-radius: 8px;
-		padding: 0.85rem 1rem;
+	.card-a { border-top: 3px solid var(--accent-cyan); }
+	.card-b { border-top: 3px solid #fb7185; }
+
+	.client-column-header {
+		margin-bottom: 1.25rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--border-card);
+	}
+
+	.client-tag {
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		padding: 0.2rem 0.5rem;
+		border-radius: 4px;
+		display: inline-block;
+		margin-bottom: 0.4rem;
+	}
+
+	.tag-a { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
+	.tag-b { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
+
+	.client-title {
+		font-size: 1.1rem;
+		font-weight: 700;
+		color: #ffffff;
+		margin-bottom: 0.5rem;
+		line-height: 1.3;
+	}
+
+	.waf-status-badge {
+		font-size: 0.72rem;
+		font-weight: 700;
+		padding: 0.25rem 0.6rem;
+		border-radius: 6px;
+		display: inline-block;
+	}
+
+	.status-pass { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+	.status-block { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+
+	.client-specs-list {
+		display: flex;
+		flex-direction: column;
 		gap: 1rem;
 	}
 
-	.diff-cell {
+	.spec-item {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
+	.spec-lbl {
+		font-size: 0.72rem;
+		font-weight: 600;
+		color: var(--text-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+
+	.spec-code {
+		font-family: var(--font-mono);
 		font-size: 0.82rem;
 		word-break: break-all;
 	}
 
-	.cell-a {
-		text-align: left;
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-	}
-
-	.cell-mid {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-	}
-
-	.cell-b {
-		text-align: right;
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-		align-items: flex-end;
-	}
-
-	.diff-label {
-		font-size: 0.72rem;
+	.spec-val {
+		font-size: 0.85rem;
 		font-weight: 600;
-		color: var(--text-muted);
+		color: #ffffff;
 	}
 
-	.diff-badge {
+	.text-cyan { color: var(--accent-cyan); }
+	.text-rose { color: #fb7185; }
+	.text-amber { color: #fbbf24; }
+	.text-emerald { color: #34d399; }
+
+	/* Center Diff Summary Panel */
+	.diff-summary-panel {
+		background: rgba(15, 23, 42, 0.9);
+		border: 1px solid var(--border-card);
+		border-radius: 12px;
+		padding: 1.25rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
 		text-align: center;
-		font-size: 0.7rem;
-		font-weight: 800;
-		padding: 0.3rem 0.6rem;
-		border-radius: 6px;
-		display: inline-block;
-		white-space: nowrap;
 	}
 
-	.diff-good { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-	.diff-bad { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+	.panel-header {
+		font-size: 0.68rem;
+		font-weight: 800;
+		color: var(--text-muted);
+		letter-spacing: 0.1em;
+		margin-bottom: 0.85rem;
+	}
 
-	@media (max-width: 800px) {
+	.diff-status-box {
+		padding: 0.65rem 0.85rem;
+		border-radius: 8px;
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin-bottom: 1.25rem;
+		width: 100%;
+		justify-content: center;
+	}
+
+	.status-diff { background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); color: #fb7185; }
+	.status-match { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; }
+
+	.status-icon { font-size: 0.9rem; }
+	.status-text { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; }
+
+	.diff-checklist {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		width: 100%;
+		text-align: left;
+	}
+
+	.check-item {
+		font-size: 0.75rem;
+		font-weight: 600;
+		padding: 0.4rem 0.65rem;
+		border-radius: 6px;
+		line-height: 1.3;
+	}
+
+	.check-item.bad { background: rgba(244, 63, 94, 0.08); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.2); }
+	.check-item.good { background: rgba(16, 185, 129, 0.08); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.2); }
+
+	@media (max-width: 960px) {
+		.compare-grid { grid-template-columns: 1fr; }
 		.compare-controls { flex-direction: column; }
-		.vs-divider { margin-top: 0; }
-		.compare-header-grid { display: none; }
-		.diff-row { grid-template-columns: 1fr; gap: 0.6rem; text-align: left; }
-		.cell-a, .cell-b { text-align: left; align-items: flex-start; }
-		.cell-mid { justify-content: flex-start; }
+		.vs-badge { margin-top: 0; }
 	}
 </style>
