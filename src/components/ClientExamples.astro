@@ -1,0 +1,224 @@
+---
+const pythonCffiCode = `from curl_cffi import requests
+
+# Impersonate Chrome 120 TLS fingerprint and headers
+response = requests.get(
+    "https://ja4checker.com/api/json",
+    impersonate="chrome120"
+)
+
+data = response.json()
+print("My JA4 String:", data["ja4"])
+print("Bot Risk Score:", data["risk_score"])`;
+
+const pythonReqCode = `import requests
+
+# Standard requests uses Python OpenSSL cipher order (Flagged by WAFs)
+response = requests.get("https://ja4checker.com/api/inspect")
+print(response.text)`;
+
+const goCode = `package main
+
+import (
+    "fmt"
+    "io"
+    "net/http"
+)
+
+func main() {
+    resp, err := http.Get("https://ja4checker.com/api/inspect")
+    if err != nil {
+        panic(err)
+    }
+    defer resp.Body.Close()
+
+    body, _ := io.ReadAll(resp.Body)
+    fmt.Println(string(body))
+}`;
+
+const rustCode = `#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let resp = reqwest::get("https://ja4checker.com/api/json")
+        .await?
+        .text()
+        .await?;
+    println!("Report: {:?}", resp);
+    Ok(())
+}`;
+
+const nodeCode = `const response = await fetch("https://ja4checker.com/api/inspect");
+const report = await response.text();
+console.log(report);`;
+
+const curlCode = `# Plaintext string
+curl -s https://ja4checker.com/api/ja4
+
+# Full inspection dump
+curl -s https://ja4checker.com/api/inspect`;
+---
+
+<section id="examples" class="examples-section">
+	<div class="glass-card">
+		<div class="section-title-group">
+			<span class="section-badge">FEATURES 12 & 15 — CODE EXAMPLES & API INTEGRATION</span>
+			<h2 class="section-title">Client Library Signatures & Code Snippets</h2>
+			<p class="section-subtitle">See how different HTTP stacks appear to Cloudflare, and copy-paste API integration code for your Python, Go, Node, or Rust automation.</p>
+		</div>
+
+		<!-- Language Switcher Tabs -->
+		<div class="tabs-container">
+			<button class="snippet-tab active" data-lang="python-cffi">Python (curl_cffi - Stealth)</button>
+			<button class="snippet-tab" data-lang="python-req">Python (requests - Standard)</button>
+			<button class="snippet-tab" data-lang="go">Go 1.23 (net/http)</button>
+			<button class="snippet-tab" data-lang="rust">Rust (reqwest)</button>
+			<button class="snippet-tab" data-lang="node">Node.js 22 (fetch)</button>
+			<button class="snippet-tab" data-lang="curl">cURL CLI</button>
+		</div>
+
+		<!-- Code Box Container -->
+		<div class="code-box-container">
+			<div id="snip-python-cffi" class="snippet-box active">
+				<div class="box-top">
+					<span class="box-label">Python (curl_cffi) — Recommended for Bypassing Cloudflare WAF</span>
+					<span class="badge badge-emerald">WAF RESULT: PASS</span>
+				</div>
+				<pre><code>{pythonCffiCode}</code></pre>
+			</div>
+
+			<div id="snip-python-req" class="snippet-box">
+				<div class="box-top">
+					<span class="box-label">Python (standard requests) — OpenSSL Fingerprint</span>
+					<span class="badge badge-rose">WAF RESULT: BLOCKED (403)</span>
+				</div>
+				<pre><code>{pythonReqCode}</code></pre>
+			</div>
+
+			<div id="snip-go" class="snippet-box">
+				<div class="box-top">
+					<span class="box-label">Go (net/http) — Default crypto/tls</span>
+					<span class="badge badge-rose">WAF RESULT: BLOCKED</span>
+				</div>
+				<pre><code>{goCode}</code></pre>
+			</div>
+
+			<div id="snip-rust" class="snippet-box">
+				<div class="box-top">
+					<span class="box-label">Rust (reqwest + tokio)</span>
+					<span class="badge badge-rose">WAF RESULT: BLOCKED</span>
+				</div>
+				<pre><code>{rustCode}</code></pre>
+			</div>
+
+			<div id="snip-node" class="snippet-box">
+				<div class="box-top">
+					<span class="box-label">Node.js (native fetch)</span>
+					<span class="badge badge-amber">WAF RESULT: CHALLENGED</span>
+				</div>
+				<pre><code>{nodeCode}</code></pre>
+			</div>
+
+			<div id="snip-curl" class="snippet-box">
+				<div class="box-top">
+					<span class="box-label">cURL Terminal Command</span>
+					<span class="badge badge-cyan">CLI API</span>
+				</div>
+				<pre><code>{curlCode}</code></pre>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script is:inline>
+	document.addEventListener('DOMContentLoaded', () => {
+		const tabs = document.querySelectorAll('.snippet-tab');
+		const boxes = document.querySelectorAll('.snippet-box');
+
+		tabs.forEach(tab => {
+			tab.addEventListener('click', () => {
+				tabs.forEach(t => t.classList.remove('active'));
+				boxes.forEach(b => b.classList.remove('active'));
+
+				tab.classList.add('active');
+				const lang = tab.getAttribute('data-lang');
+				const targetBox = document.getElementById(`snip-${lang}`);
+				if (targetBox) targetBox.classList.add('active');
+			});
+		});
+	});
+</script>
+
+<style>
+	.examples-section { margin: 2.5rem 0; }
+
+	.tabs-container {
+		display: flex;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+		margin-bottom: 1.25rem;
+	}
+
+	.snippet-tab {
+		background: rgba(255, 255, 255, 0.04);
+		border: 1px solid var(--border-card);
+		color: var(--text-muted);
+		padding: 0.5rem 0.85rem;
+		border-radius: 8px;
+		font-size: 0.82rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: all 0.2s ease;
+	}
+
+	.snippet-tab:hover {
+		background: rgba(255, 255, 255, 0.08);
+		color: #ffffff;
+	}
+
+	.snippet-tab.active {
+		background: rgba(6, 182, 212, 0.15);
+		border-color: rgba(6, 182, 212, 0.4);
+		color: #ffffff;
+	}
+
+	.code-box-container {
+		position: relative;
+	}
+
+	.snippet-box {
+		display: none;
+		background: rgba(9, 13, 22, 0.9);
+		border: 1px solid var(--border-card);
+		border-radius: 12px;
+		padding: 1.25rem;
+	}
+
+	.snippet-box.active {
+		display: block;
+	}
+
+	.box-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 0.75rem;
+	}
+
+	.box-label {
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--text-main);
+	}
+
+	pre {
+		background: rgba(0, 0, 0, 0.4);
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		border-radius: 8px;
+		padding: 1rem;
+		overflow-x: auto;
+	}
+
+	code {
+		font-size: 0.85rem;
+		color: #38bdf8;
+	}
+</style>

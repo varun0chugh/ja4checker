@@ -1,0 +1,241 @@
+---
+import { FINGERPRINT_PRESETS } from '../lib/ja4-engine.js';
+const presetKeys = Object.keys(FINGERPRINT_PRESETS);
+---
+
+<section id="compare" class="compare-section">
+	<div class="glass-card">
+		<div class="section-title-group">
+			<span class="section-badge">FEATURE 6 — SIDE-BY-SIDE COMPARISON</span>
+			<h2 class="section-title">Compare Two Client Fingerprints</h2>
+			<p class="section-subtitle">Select any two client profiles to see exact differences in JA4 strings, cipher suite ordering, extensions, and WAF outcomes.</p>
+		</div>
+
+		<!-- Selector Controls -->
+		<div class="compare-controls">
+			<div class="control-col">
+				<label class="control-label">Target Client A (Reference Browser)</label>
+				<select id="compare-select-a" class="custom-select">
+					{presetKeys.map(k => (
+						<option value={k} selected={k === 'chrome-139-mac'}>
+							{FINGERPRINT_PRESETS[k].name} [{FINGERPRINT_PRESETS[k].category}]
+						</option>
+					))}
+				</select>
+			</div>
+
+			<div class="vs-divider">VS</div>
+
+			<div class="control-col">
+				<label class="control-label">Target Client B (Automated Client / Script)</label>
+				<select id="compare-select-b" class="custom-select">
+					{presetKeys.map(k => (
+						<option value={k} selected={k === 'python-requests'}>
+							{FINGERPRINT_PRESETS[k].name} [{FINGERPRINT_PRESETS[k].category}]
+						</option>
+					))}
+				</select>
+			</div>
+		</div>
+
+		<!-- Diff Results Table Container -->
+		<div id="compare-results" class="compare-results-box">
+			<div class="compare-header-row">
+				<div id="comp-name-a" class="comp-col-name text-cyan">Chrome 139 (macOS)</div>
+				<div class="comp-col-status">VS RESULT</div>
+				<div id="comp-name-b" class="comp-col-name text-rose">Python 3.11 (requests)</div>
+			</div>
+
+			<div class="diff-table">
+				<div class="diff-row header-diff">
+					<div class="diff-cell cell-a">JA4: <code>t13d1516h2_8daaf6152771_000000000000</code></div>
+					<div class="diff-cell cell-match diff-badge diff-bad">DIFFERENT</div>
+					<div class="diff-cell cell-b">JA4: <code>t13d1309h1_e7c8b9a01234_7a6b5c4d3e2f</code></div>
+				</div>
+
+				<div class="diff-row">
+					<div class="diff-cell cell-a">ALPN Protocol: <span class="badge badge-cyan">h2</span></div>
+					<div class="diff-cell cell-match diff-badge diff-bad">ALPN MISMATCH</div>
+					<div class="diff-cell cell-b">ALPN Protocol: <span class="badge badge-rose">http/1.1</span></div>
+				</div>
+
+				<div class="diff-row">
+					<div class="diff-cell cell-a">GREASE Values: <span class="text-emerald">Present (0x0a0a)</span></div>
+					<div class="diff-cell cell-match diff-badge diff-bad">MISSING GREASE</div>
+					<div class="diff-cell cell-b">GREASE Values: <span class="text-rose">None</span></div>
+				</div>
+
+				<div class="diff-row">
+					<div class="diff-cell cell-a">WAF Result: <span class="text-emerald">PASS</span></div>
+					<div class="diff-cell cell-match diff-badge diff-bad">WAF BLOCK</div>
+					<div class="diff-cell cell-b">WAF Result: <span class="text-rose">BLOCKED BY CLOUDFLARE</span></div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script is:inline>
+	document.addEventListener('DOMContentLoaded', () => {
+		const selectA = document.getElementById('compare-select-a');
+		const selectB = document.getElementById('compare-select-b');
+		const nameA = document.getElementById('comp-name-a');
+		const nameB = document.getElementById('comp-name-b');
+		const resultsBox = document.getElementById('compare-results');
+
+		async function runComparison() {
+			const aVal = selectA.value;
+			const bVal = selectB.value;
+			
+			try {
+				const res = await fetch(`/api/compare?a=${aVal}&b=${bVal}`);
+				const data = await res.json();
+				
+				if (nameA) nameA.textContent = data.nameA;
+				if (nameB) nameB.textContent = data.nameB;
+
+				const diffTable = resultsBox.querySelector('.diff-table');
+				if (diffTable && data.diffs) {
+					diffTable.innerHTML = data.diffs.map(d => `
+						<div class="diff-row">
+							<div class="diff-cell cell-a"><strong>${d.field}:</strong> <code>${d.valA}</code></div>
+							<div class="diff-cell cell-match diff-badge ${d.match ? 'diff-good' : 'diff-bad'}">
+								${d.match ? 'MATCH ✓' : 'DIFFERENT ✗'}
+							</div>
+							<div class="diff-cell cell-b"><strong>${d.field}:</strong> <code>${d.valB}</code></div>
+						</div>
+					`).join('');
+				}
+			} catch {
+				// ignore
+			}
+		}
+
+		if (selectA) selectA.addEventListener('change', runComparison);
+		if (selectB) selectB.addEventListener('change', runComparison);
+	});
+</script>
+
+<style>
+	.compare-section { margin: 2.5rem 0; }
+
+	.compare-controls {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.control-col { flex: 1; }
+
+	.control-label {
+		display: block;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--text-muted);
+		margin-bottom: 0.4rem;
+	}
+
+	.custom-select {
+		width: 100%;
+		background: rgba(9, 13, 22, 0.9);
+		border: 1px solid var(--border-card);
+		border-radius: 8px;
+		color: var(--text-main);
+		padding: 0.65rem 0.85rem;
+		font-size: 0.88rem;
+		font-weight: 500;
+		outline: none;
+	}
+
+	.custom-select:focus {
+		border-color: var(--accent-cyan);
+	}
+
+	.vs-divider {
+		font-weight: 800;
+		font-size: 0.9rem;
+		color: var(--accent-cyan);
+		background: rgba(6, 182, 212, 0.1);
+		border: 1px solid rgba(6, 182, 212, 0.25);
+		width: 36px;
+		height: 36px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		margin-top: 1.25rem;
+	}
+
+	.compare-results-box {
+		background: rgba(9, 13, 22, 0.85);
+		border: 1px solid var(--border-card);
+		border-radius: 12px;
+		padding: 1.25rem;
+	}
+
+	.compare-header-row {
+		display: grid;
+		grid-template-columns: 2fr 1fr 2fr;
+		align-items: center;
+		text-align: center;
+		margin-bottom: 1rem;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--border-card);
+	}
+
+	.comp-col-name {
+		font-size: 1rem;
+		font-weight: 700;
+	}
+
+	.comp-col-status {
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--text-muted);
+		letter-spacing: 0.08em;
+	}
+
+	.diff-table {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+	}
+
+	.diff-row {
+		display: grid;
+		grid-template-columns: 2fr 1fr 2fr;
+		align-items: center;
+		background: rgba(255, 255, 255, 0.02);
+		border: 1px solid rgba(255, 255, 255, 0.05);
+		border-radius: 8px;
+		padding: 0.75rem;
+	}
+
+	.diff-cell {
+		font-size: 0.82rem;
+		word-break: break-all;
+	}
+
+	.cell-a { text-align: left; }
+	.cell-b { text-align: right; }
+
+	.diff-badge {
+		text-align: center;
+		font-size: 0.68rem;
+		font-weight: 800;
+		padding: 0.25rem 0.5rem;
+		border-radius: 6px;
+		justify-self: center;
+	}
+
+	.diff-good { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+	.diff-bad { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+
+	@media (max-width: 768px) {
+		.compare-controls { flex-direction: column; }
+		.vs-divider { margin-top: 0; }
+		.compare-header-row, .diff-row { grid-template-columns: 1fr; gap: 0.5rem; text-align: left; }
+		.cell-b { text-align: left; }
+	}
+</style>

@@ -2,35 +2,43 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import HeroInspector from '../components/HeroInspector.astro';
-import ApiCurlDocs from '../components/ApiCurlDocs.astro';
+import CompareTool from '../components/CompareTool.astro';
 import JA4Simulator from '../components/JA4Simulator.astro';
+import ClientExamples from '../components/ClientExamples.astro';
+import ApiCurlDocs from '../components/ApiCurlDocs.astro';
 import AdBanner from '../components/AdBanner.astro';
 import Footer from '../components/Footer.astro';
 ---
 
 <Layout 
-	title="JA4 & TLS Fingerprint Inspector | Cloudflare WAF Debugger"
+	title="JA4 & TLS Fingerprint Inspector | Cloudflare WAF Debugger & Database"
 	description="Free online JA4, JA4H, and TLS Client Hello fingerprint inspector. Test Python, Go, Rust, curl, and browser signatures to debug Cloudflare 403 blocks and bot management."
 >
 	<Header />
 	
 	<main class="container">
-		<!-- Top Leaderboard Ad Slot for AdSense -->
+		<!-- Top Ad Banner -->
 		<AdBanner slotId="top-leaderboard-01" format="leaderboard" />
 
-		<!-- Main Hero Inspector Card -->
+		<!-- Feature 1 - 5, 7, 8, 9: Master Hero Inspector -->
 		<HeroInspector />
 
-		<!-- Middle In-Content Native Ad Slot -->
+		<!-- Mid Ad Banner -->
 		<AdBanner slotId="mid-content-02" format="card" />
 
-		<!-- Developer API & CLI Documentation -->
-		<ApiCurlDocs />
+		<!-- Feature 6: Side-by-Side Fingerprint Comparison Tool -->
+		<CompareTool />
 
-		<!-- Interactive JA4 Simulator & Database -->
+		<!-- Features 13 & 14: Searchable Fingerprint Database & Playground -->
 		<JA4Simulator />
 
-		<!-- Bottom Ad Slot -->
+		<!-- Features 12 & 15: Client Examples & API Integration Snippets -->
+		<ClientExamples />
+
+		<!-- CLI & Developer API Documentation -->
+		<ApiCurlDocs />
+
+		<!-- Bottom Ad Banner -->
 		<AdBanner slotId="bottom-banner-03" format="leaderboard" />
 	</main>
 
