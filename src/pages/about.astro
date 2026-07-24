@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+	title="About Us | JA4 & TLS Fingerprint Inspector Microservice"
+	description="Learn about JA4Checker, our mission to empower developers with open-source TLS Client Hello debugging tools, and our edge microservice architecture."
+>
+	<Header />
+
+	<main class="container page-main">
+		<article class="glass-card page-card">
+			<div class="page-header text-center">
+				<span class="badge badge-cyan">ABOUT JA4CHECKER</span>
+				<h1 class="page-title">Empowering Developers with Open TLS Inspection</h1>
+				<p class="page-subtitle">A fast, privacy-first, developer-centric microservice for diagnosing TLS handshakes and WAF bot detection.</p>
+			</div>
+
+			<div class="page-content">
+				<h2>Our Mission</h2>
+				<p>
+					Modern Web Application Firewalls (WAFs) like Cloudflare, Akamai, and Datadome aggressively block automated HTTP clients by fingerprinting the initial <strong>TLS Client Hello handshake</strong>. Developers writing custom automation in Python, Go, or Rust often hit mysterious <code>403 Forbidden</code> errors without understanding why their requests are flagged.
+				</p>
+				<p>
+					<strong>JA4Checker</strong> was built to solve this exact problem. We provide an instant, transparent diagnostic engine that breaks down incoming TLS parameters, calculates standardized JA4/JA4H/JA4T strings, and evaluates bot risk signals in real-time.
+				</p>
+
+				<h2>Microservice Architecture</h2>
+				<p>
+					JA4Checker is engineered as a high-performance multi-page microservice:
+				</p>
+				<ul>
+					<li><strong>Edge Native Execution</strong>: Powered by Astro 5 and deployed globally on Cloudflare Workers edge runtime for sub-20ms response times.</li>
+					<li><strong>Headless REST & CLI APIs</strong>: Developers can query raw text or JSON endpoints directly via <code>curl</code> inside terminal scripts or CI pipelines.</li>
+					<li><strong>Zero Tracking & Privacy First</strong>: We do not store raw IP addresses or log personal identifier payloads.</li>
+				</ul>
+
+				<h2>Open Source & Community Driven</h2>
+				<p>
+					JA4Checker is open-source software built according to FoxIO's JA4+ specification standard. We welcome contributions, bug reports, and database preset additions from the cybersecurity community.
+				</p>
+
+				<div class="cta-box text-center">
+					<h3>Try the Microservice</h3>
+					<p>Inspect your active connection signature or query our database presets.</p>
+					<a href="/#active-inspector" class="btn-primary">Launch Live Inspector &rarr;</a>
+				</div>
+			</div>
+		</article>
+	</main>
+
+	<Footer />
+</Layout>
+
+<style>
+	.page-main { padding: 3rem 0; }
+	.page-card { max-width: 840px; margin: 0 auto; padding: 2.5rem; }
+	.page-header { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-card); }
+	.page-title { font-size: 2.2rem; font-weight: 800; color: #ffffff; margin: 0.75rem 0; }
+	.page-subtitle { font-size: 1.05rem; color: var(--text-muted); }
+	.page-content { line-height: 1.75; color: #cbd5e1; }
+	h2 { font-size: 1.35rem; font-weight: 700; color: #ffffff; margin: 2rem 0 0.85rem; }
+	p { margin-bottom: 1.25rem; font-size: 0.95rem; }
+	ul { margin: 0 0 1.5rem 1.5rem; font-size: 0.95rem; }
+	li { margin-bottom: 0.5rem; }
+	.cta-box { background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.25); border-radius: 12px; padding: 1.5rem; margin-top: 2.5rem; }
+	.cta-box h3 { font-size: 1.2rem; color: #ffffff; margin-bottom: 0.5rem; }
+	.cta-box p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem; }
+</style>

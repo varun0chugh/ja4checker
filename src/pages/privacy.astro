@@ -1,0 +1,73 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+	title="Privacy Policy | JA4Checker Microservice"
+	description="Privacy policy and data transparency statement for JA4Checker. Learn how we handle connection metadata, cookies, and privacy."
+>
+	<Header />
+
+	<main class="container page-main">
+		<article class="glass-card page-card">
+			<div class="page-header text-center">
+				<span class="badge badge-cyan">LEGAL & PRIVACY</span>
+				<h1 class="page-title">Privacy Policy</h1>
+				<p class="page-subtitle">Effective Date: July 24, 2026</p>
+			</div>
+
+			<div class="page-content">
+				<p>
+					At <strong>JA4Checker</strong> ("we", "us", or "our"), accesible at <code>ja4checker.com</code>, developer privacy and transparent data practices are fundamental to our microservice design.
+				</p>
+
+				<h2>1. Data We Process</h2>
+				<p>
+					When you interact with our website or REST API endpoints (`/api/ja4`, `/api/json`, `/api/inspect`), our server inspects incoming connection metadata in memory:
+				</p>
+				<ul>
+					<li><strong>TLS Client Hello Parameters</strong>: Cipher suites, ALPN, TLS version, and extension hashes used to compute JA4 strings.</li>
+					<li><strong>HTTP Request Headers</strong>: User-Agent, Accept-Language, Accept-Encoding, and header ordering used to compute JA4H strings.</li>
+					<li><strong>Ephemeral IP Address</strong>: Used strictly in volatile memory by Cloudflare edge nodes to route network packets. <strong>We do not store or log your IP address in any persistent database.</strong></li>
+				</ul>
+
+				<h2>2. No Cookies & No User Tracking</h2>
+				<p>
+					JA4Checker does not use persistent tracking cookies, session identifiers, or user tracking scripts. We do not track your browsing activity across third-party websites.
+				</p>
+
+				<h2>3. Advertising Partners</h2>
+				<p>
+					We may display non-intrusive developer advertisements or affiliate banners (such as Google AdSense or Carbon Ads). These third-party ad networks may place standard web beacons or cookies subject to their respective privacy policies. You can opt out of personalized advertising by visiting Google's Ad Settings.
+				</p>
+
+				<h2>4. Third-Party Services</h2>
+				<p>
+					Our microservice is hosted on <strong>Cloudflare Workers</strong>. Infrastructure logs handled by Cloudflare are governed by Cloudflare's Privacy Policy.
+				</p>
+
+				<h2>5. Contact Us</h2>
+				<p>
+					If you have questions regarding this Privacy Policy, please visit our <a href="/contact">Contact Page</a>.
+				</p>
+			</div>
+		</article>
+	</main>
+
+	<Footer />
+</Layout>
+
+<style>
+	.page-main { padding: 3rem 0; }
+	.page-card { max-width: 840px; margin: 0 auto; padding: 2.5rem; }
+	.page-header { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-card); }
+	.page-title { font-size: 2.2rem; font-weight: 800; color: #ffffff; margin: 0.75rem 0; }
+	.page-subtitle { font-size: 0.9rem; color: var(--text-muted); }
+	.page-content { line-height: 1.75; color: #cbd5e1; }
+	h2 { font-size: 1.35rem; font-weight: 700; color: #ffffff; margin: 2rem 0 0.85rem; }
+	p { margin-bottom: 1.25rem; font-size: 0.95rem; }
+	ul { margin: 0 0 1.5rem 1.5rem; font-size: 0.95rem; }
+	li { margin-bottom: 0.5rem; }
+</style>

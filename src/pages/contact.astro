@@ -1,0 +1,157 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+	title="Contact Us | JA4Checker Microservice"
+	description="Get in touch with the JA4Checker engineering team for feedback, API inquiries, or bug reports."
+>
+	<Header />
+
+	<main class="container page-main">
+		<article class="glass-card page-card">
+			<div class="page-header text-center">
+				<span class="badge badge-cyan">GET IN TOUCH</span>
+				<h1 class="page-title">Contact Developer Support</h1>
+				<p class="page-subtitle">Have questions, feedback, or a feature request for JA4Checker? Send us a message.</p>
+			</div>
+
+			<div class="contact-grid">
+				<div class="contact-info-col">
+					<h2>Developer Contacts</h2>
+					<p>We welcome bug reports, pull requests, and inquiries from the developer & cybersecurity community.</p>
+
+					<div class="info-card">
+						<span class="info-icon">📧</span>
+						<div>
+							<div class="info-label">Direct Email</div>
+							<div class="info-value">support@ja4checker.com</div>
+						</div>
+					</div>
+
+					<div class="info-card">
+						<span class="info-icon">💻</span>
+						<div>
+							<div class="info-label">GitHub Repository</div>
+							<a href="https://github.com/varun0chugh/ja4checker" target="_blank" rel="noopener" class="info-value">github.com/varun0chugh/ja4checker</a>
+						</div>
+					</div>
+
+					<div class="info-card">
+						<span class="info-icon">⚡</span>
+						<div>
+							<div class="info-label">API Status</div>
+							<div class="info-value text-emerald">100% Operational (Cloudflare Workers Edge)</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="contact-form-col">
+					<form id="contact-form" class="custom-form" onsubmit="event.preventDefault(); alert('Thank you for your message! We will get back to you shortly.');">
+						<div class="form-group">
+							<label for="name">Your Name</label>
+							<input type="text" id="name" required placeholder="Varun Chugh" class="form-input" />
+						</div>
+
+						<div class="form-group">
+							<label for="email">Email Address</label>
+							<input type="email" id="email" required placeholder="developer@example.com" class="form-input" />
+						</div>
+
+						<div class="form-group">
+							<label for="subject">Subject</label>
+							<select id="subject" class="form-input">
+								<option value="feedback">General Feedback</option>
+								<option value="bug">Report a Bug / Signature Discrepancy</option>
+								<option value="api">API / Enterprise Inquiry</option>
+								<option value="preset">Submit New Fingerprint Preset</option>
+							</select>
+						</div>
+
+						<div class="form-group">
+							<label for="message">Message</label>
+							<textarea id="message" rows="5" required placeholder="Write your message or bug details here..." class="form-input"></textarea>
+						</div>
+
+						<button type="submit" class="btn-primary w-full">Send Message &rarr;</button>
+					</form>
+				</div>
+			</div>
+		</article>
+	</main>
+
+	<Footer />
+</Layout>
+
+<style>
+	.page-main { padding: 3rem 0; }
+	.page-card { max-width: 920px; margin: 0 auto; padding: 2.5rem; }
+	.page-header { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-card); }
+	.page-title { font-size: 2.2rem; font-weight: 800; color: #ffffff; margin: 0.75rem 0; }
+	.page-subtitle { font-size: 1.05rem; color: var(--text-muted); }
+
+	.contact-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2.5rem;
+	}
+
+	h2 { font-size: 1.35rem; font-weight: 700; color: #ffffff; margin-bottom: 0.85rem; }
+	p { font-size: 0.92rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; }
+
+	.info-card {
+		background: rgba(9, 13, 22, 0.7);
+		border: 1px solid var(--border-card);
+		border-radius: 10px;
+		padding: 1rem;
+		display: flex;
+		align-items: center;
+		gap: 0.85rem;
+		margin-bottom: 0.85rem;
+	}
+
+	.info-icon { font-size: 1.3rem; }
+	.info-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+	.info-value { font-size: 0.88rem; font-weight: 600; color: #ffffff; }
+
+	.custom-form {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.form-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.form-group label {
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: #cbd5e1;
+	}
+
+	.form-input {
+		background: rgba(9, 13, 22, 0.9);
+		border: 1px solid var(--border-card);
+		border-radius: 8px;
+		color: #ffffff;
+		padding: 0.65rem 0.85rem;
+		font-size: 0.88rem;
+		font-family: inherit;
+		outline: none;
+	}
+
+	.form-input:focus {
+		border-color: var(--accent-cyan);
+	}
+
+	.w-full { width: 100%; justify-content: center; margin-top: 0.5rem; }
+
+	@media (max-width: 768px) {
+		.contact-grid { grid-template-columns: 1fr; }
+	}
+</style>

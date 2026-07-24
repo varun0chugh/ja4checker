@@ -1,0 +1,68 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+	title="Terms & Conditions | JA4Checker Microservice"
+	description="Terms of service, API acceptable use policy, and disclaimer for JA4Checker microservice."
+>
+	<Header />
+
+	<main class="container page-main">
+		<article class="glass-card page-card">
+			<div class="page-header text-center">
+				<span class="badge badge-cyan">TERMS OF SERVICE</span>
+				<h1 class="page-title">Terms & Conditions</h1>
+				<p class="page-subtitle">Last Updated: July 24, 2026</p>
+			</div>
+
+			<div class="page-content">
+				<p>
+					By accessing or using <strong>JA4Checker</strong> (`ja4checker.com`), its web interface, and its REST API endpoints, you agree to be bound by these Terms and Conditions.
+				</p>
+
+				<h2>1. Permitted Microservice Usage</h2>
+				<p>
+					JA4Checker is provided free of charge to software developers, security researchers, DevOps engineers, and network administrators for:
+				</p>
+				<ul>
+					<li>Inspecting TLS Client Hello handshakes and HTTP header fingerprints.</li>
+					<li>Debugging Web Application Firewall (WAF) bot risk scores and client blocking.</li>
+					<li>Integrating API endpoints (`/api/ja4`, `/api/json`, `/api/inspect`) into diagnostic terminal scripts or CI pipelines.</li>
+				</ul>
+
+				<h2>2. API Fair Use & Rate Limits</h2>
+				<p>
+					Our microservice endpoints are open and do not require API keys. To ensure high availability for the entire developer community, automated traffic must adhere to fair usage. Excessive volume intended to degrade service performance (e.g. DDoS or unthrottled load testing) will be automatically rate-limited by Cloudflare.
+				</p>
+
+				<h2>3. Disclaimer & Limitation of Liability</h2>
+				<p>
+					JA4Checker is provided "AS IS" and "AS AVAILABLE" without warranties of any kind. WAF risk scores and similarity percentages are diagnostic heuristics provided for informational purposes only. We are not responsible for blocking or challenges imposed on your clients by third-party security firewalls.
+				</p>
+
+				<h2>4. Modifications</h2>
+				<p>
+					We reserve the right to modify or update these terms at any time. Continued use of the website following changes constitutes acceptance of those updates.
+				</p>
+			</div>
+		</article>
+	</main>
+
+	<Footer />
+</Layout>
+
+<style>
+	.page-main { padding: 3rem 0; }
+	.page-card { max-width: 840px; margin: 0 auto; padding: 2.5rem; }
+	.page-header { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-card); }
+	.page-title { font-size: 2.2rem; font-weight: 800; color: #ffffff; margin: 0.75rem 0; }
+	.page-subtitle { font-size: 0.9rem; color: var(--text-muted); }
+	.page-content { line-height: 1.75; color: #cbd5e1; }
+	h2 { font-size: 1.35rem; font-weight: 700; color: #ffffff; margin: 2rem 0 0.85rem; }
+	p { margin-bottom: 1.25rem; font-size: 0.95rem; }
+	ul { margin: 0 0 1.5rem 1.5rem; font-size: 0.95rem; }
+	li { margin-bottom: 0.5rem; }
+</style>
