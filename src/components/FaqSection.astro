@@ -10,19 +10,23 @@ const faqs = [
   },
   {
     q: "How does JA4Checker help me debug and fix WAF block points?",
-    a: "JA4Checker provides an instant diagnostic suite: 1) Live JA4/JA4H/JA4T string calculation, 2) A Browser Similarity Score matching your client against Chrome, Edge, Safari, and Firefox, 3) A WAF Bot Risk Checklist highlighting missing headers or cipher anomalies, 4) A Side-by-Side Fingerprint Diff tool, and 5) Code snippets showing how to switch to stealth clients like curl_cffi in Python."
+    a: "JA4Checker provides a complete 15-feature diagnostic suite: 1) Live JA4/JA4H/JA4T string calculation, 2) Human-readable string breakdown, 3) Browser Similarity Score % matcher, 4) WAF Bot Risk Meter & Signal Checklist, 5) Full TLS & HTTP/2 specification inspection, 6) Side-by-Side Fingerprint Diff tool, 7) Searchable JA4 preset database, 8) Interactive signature playground, 9) Copyable Markdown issue report, 10) Stealth code snippets (curl_cffi), and 11) Headless REST APIs."
   },
   {
     q: "What is the difference between JA4, JA4H, and JA4T?",
     a: "JA4 inspects the TLS Client Hello handshake (ciphers, extensions, ALPN). JA4H inspects HTTP request behavior (HTTP method, version, cookie state, Accept-Language, and header ordering). JA4T inspects TCP layer characteristics (TCP window size, scale factor, and options). Combined, the JA4+ suite provides a complete 3-layer fingerprint of the client."
   },
   {
-    q: "How do I query this microservice via Terminal CLI or inside CI/CD scripts?",
-    a: "You can query our headless microservice endpoints directly using cURL or HTTP requests: 'curl -s https://ja4checker.com/api/ja4' for plaintext JA4 string, 'curl -s https://ja4checker.com/api/inspect' for a formatted terminal report, or 'curl -s https://ja4checker.com/api/json' for structured JSON data."
+    q: "How do I compare two fingerprints side-by-side (e.g. Chrome vs Python)?",
+    a: "Scroll to our Side-by-Side Comparison Tool or query 'GET /api/compare?a=chrome-139-mac&b=python-requests'. The tool displays a 3-column diff matrix highlighting exact mismatches in JA4 strings, ALPN protocol, GREASE extensions, and expected WAF block outcomes."
   },
   {
-    q: "Is JA4Checker free and open-source?",
-    a: "Yes! JA4Checker is a 100% free, developer-first microservice hosted on Cloudflare Workers edge runtime for sub-20ms global execution. All code is open-source and hosted on GitHub."
+    q: "How do I query this microservice via Terminal CLI or inside CI/CD scripts?",
+    a: "You can query our headless microservice endpoints directly using cURL or HTTP requests: 'curl -s https://ja4checker.com/api/ja4' for plaintext JA4 string, 'curl -s https://ja4checker.com/api/inspect' for a formatted terminal report, 'curl -s https://ja4checker.com/api/json' for structured JSON data, or 'curl -s https://ja4checker.com/api/db?q=chrome' to search database presets."
+  },
+  {
+    q: "Is JA4Checker free, open-source, and privacy-first?",
+    a: "Yes! JA4Checker is a 100% free, developer-first microservice hosted on Cloudflare Workers edge runtime for sub-20ms global execution. We do not store raw IP addresses or log personal identifier payloads. All code is open-source and hosted on GitHub."
   }
 ];
 ---
