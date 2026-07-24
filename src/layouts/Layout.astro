@@ -8,6 +8,13 @@ const {
   title = "JA4 & TLS Fingerprint Inspector | Cloudflare WAF Debugger", 
   description = "Free online JA4, JA4H, and TLS Client Hello fingerprint inspector. Test Python, Go, Rust, curl, and browser signatures to debug Cloudflare 403 blocks and bot management." 
 } = Astro.props;
+
+const host = Astro.request.headers.get('host') || '';
+const isPagesDev = host.includes('pages.dev');
+
+if (isPagesDev && Astro.response?.headers) {
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+}
 ---
 
 <!DOCTYPE html>
@@ -15,6 +22,13 @@ const {
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+
+		<!-- Host-based SEO Robots Tag: noindex for ja4checker.pages.dev to prevent duplicate content -->
+		{isPagesDev ? (
+			<meta name="robots" content="noindex, nofollow" />
+		) : (
+			<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+		)}
 		
 		<!-- Google Analytics tag (gtag.js) -->
 		<script async src="https://www.googletagmanager.com/gtag/js?id=G-B7RRYXHKD6"></script>
