@@ -1,52 +1,68 @@
 ---
 const faqs = [
   {
-    q: "What is JA4 / TLS Client Hello Fingerprinting?",
-    a: "JA4 is an open specification created by FoxIO that converts a client's TLS Client Hello handshake parameters (supported ciphers, ALPN, elliptic curves, extensions) into a standardized 36-character string. Web Application Firewalls (Cloudflare, Akamai, Datadome, PerimeterX) use JA4 fingerprints to identify modern web browsers, bots, and automated scripts before HTTP headers are even processed."
+    q: "What is JA4 Fingerprinting and how does it work?",
+    a: "JA4 is an open-standard fingerprinting specification developed by FoxIO. It converts TLS Client Hello handshake parameters—such as TLS version, SNI state, cipher suite counts, ALPN target, sorted cipher hashes, and extension hashes—into a standardized 36-character string (e.g., t13d1516h2_8daaf6152771_000000000000). JA4Checker calculates your active JA4 string in real time at Cloudflare edge locations with sub-20ms latency."
   },
   {
-    q: "Why does my Python script get blocked with a Cloudflare 403 Forbidden error even with a Chrome User-Agent?",
-    a: "Modern WAFs perform User-Agent vs TLS Fingerprint Mismatch Detection. Standard Python libraries (requests, urllib3, httpx) use Python's underlying OpenSSL library, which orders ciphers differently than Chrome's BoringSSL engine and lacks GREASE values. When Cloudflare receives a request claiming to be Chrome 139 but bearing an OpenSSL TLS fingerprint, it flags a security mismatch and blocks the request instantly."
+    q: "Why do Python requests and automated scripts get 403 Blocked by Cloudflare?",
+    a: "Even if your script sets a real Chrome User-Agent header, Cloudflare and major WAFs inspect your connection at the TLS layer BEFORE HTTP headers are processed. Python (OpenSSL) advertises cipher suites in a different order than Google Chrome (BoringSSL) and lacks GREASE extensions (0x0a0a). WAFs spot this mismatch instantly and issue a 403 Forbidden. Using curl_cffi in Python or tls-client in Go impersonates Chrome's exact TLS handshake."
   },
   {
-    q: "How does JA4Checker help me debug and fix WAF block points?",
-    a: "JA4Checker provides a complete 15-feature diagnostic suite: 1) Live JA4/JA4H/JA4T string calculation, 2) Human-readable string breakdown, 3) Browser Similarity Score % matcher, 4) WAF Bot Risk Meter & Signal Checklist, 5) Full TLS & HTTP/2 specification inspection, 6) Side-by-Side Fingerprint Diff tool, 7) Searchable JA4 preset database, 8) Interactive signature playground, 9) Copyable Markdown issue report, 10) Stealth code snippets (curl_cffi), and 11) Headless REST APIs."
+    q: "How do I query my JA4 fingerprint from the terminal via cURL?",
+    a: "You can query JA4Checker headless endpoints directly using cURL:\n• Raw JA4 string: curl -s https://ja4checker.com/api/ja4\n• Bot WAF Score & Fixes: curl -s https://ja4checker.com/api/score | jq .\n• Full Identity (IP, Geo, ASN, TLS): curl -s https://ja4checker.com/api/whoami | jq .\n• ASCII Terminal Report: curl -s https://ja4checker.com/api/inspect\n• Edge DNS Resolution: curl -s https://ja4checker.com/api/dns/google.com | jq ."
+  },
+  {
+    q: "What is `jq` in the cURL commands and why should I use it?",
+    a: "`jq` is a lightweight, open-source command-line JSON processor. When you curl an API returning raw JSON text, appending `| jq .` formats and colorizes the JSON into clean, indented lines in your terminal. You can install it on Linux via `sudo apt install jq` or macOS via `brew install jq`."
+  },
+  {
+    q: "How can I use JA4Checker to test virtual machines (vSphere, AWS, Docker)?",
+    a: "You can SSH into any vSphere VM, EC2 instance, or Docker container and run `curl -s https://ja4checker.com/api/whoami | jq .` to verify your outbound NAT public IP, country, ASN, proxy status, and TLS library. Run `curl -s https://ja4checker.com/api/score | jq .` to test if scripts running on your VM will be flagged by WAF bot detection."
   },
   {
     q: "What is the difference between JA4, JA4H, and JA4T?",
-    a: "JA4 inspects the TLS Client Hello handshake (ciphers, extensions, ALPN). JA4H inspects HTTP request behavior (HTTP method, version, cookie state, Accept-Language, and header ordering). JA4T inspects TCP layer characteristics (TCP window size, scale factor, and options). Combined, the JA4+ suite provides a complete 3-layer fingerprint of the client."
+    a: "JA4 inspects the TLS Layer (Client Hello handshake parameters), JA4H inspects the HTTP Layer (HTTP method, HTTP version, cookie state, Accept-Language, and header ordering), and JA4T inspects the TCP Layer (TCP window size, scale factor, and TCP options). Together they form the complete JA4+ network fingerprint suite."
   },
   {
-    q: "How do I compare two fingerprints side-by-side (e.g. Chrome vs Python)?",
-    a: "Scroll to our Side-by-Side Comparison Tool or query 'GET /api/compare?a=chrome-139-mac&b=python-requests'. The tool displays a 3-column diff matrix highlighting exact mismatches in JA4 strings, ALPN protocol, GREASE extensions, and expected WAF block outcomes."
+    q: "What are GREASE extensions in TLS handshakes?",
+    a: "GREASE (Generate Random Extensions And Sustain Extensibility) is a mechanism used by Chromium browsers (Chrome, Edge, Brave) to inject dummy random values (e.g. 0x0a0a) into TLS Client Hello messages to enforce forward compatibility. Python OpenSSL and standard CLI tools omit GREASE values, which WAFs use as a strong automated bot signal."
   },
   {
-    q: "How do I query this microservice via Terminal CLI or inside CI/CD scripts?",
-    a: "You can query our headless microservice endpoints directly using cURL or HTTP requests: 'curl -s https://ja4checker.com/api/ja4' for plaintext JA4 string, 'curl -s https://ja4checker.com/api/inspect' for a formatted terminal report, 'curl -s https://ja4checker.com/api/json' for structured JSON data, or 'curl -s https://ja4checker.com/api/db?q=chrome' to search database presets."
-  },
-  {
-    q: "Is JA4Checker free, open-source, and privacy-first?",
-    a: "Yes! JA4Checker is a 100% free, developer-first microservice hosted on Cloudflare Workers edge runtime for sub-20ms global execution. We do not store raw IP addresses or log personal identifier payloads. All code is open-source and hosted on GitHub."
+    q: "Is JA4Checker free and developer-friendly?",
+    a: "Yes! JA4Checker is 100% free, open-source, and developer-focused. All API endpoints return CORS-enabled (`Access-Control-Allow-Origin: *`) plaintext or JSON responses without rate-limiting caps, registration, or API keys required."
   }
 ];
+
+// Schema.org FAQPage JSON-LD for Search Engines
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map(item => ({
+    "@type": "Question",
+    "name": item.q,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": item.a.replace(/\n/g, '<br>')
+    }
+  }))
+};
 ---
 
 <section id="faq" class="faq-section">
 	<div class="glass-card">
-		<div class="section-title-group text-center">
-			<span class="section-badge">FREQUENTLY ASKED QUESTIONS</span>
-			<h2 class="section-title">Microservice Purpose & FAQ</h2>
-			<p class="section-subtitle">Everything you need to know about JA4 fingerprinting, Cloudflare 403 debugging, and client stealth techniques.</p>
+		<div class="section-title-group">
+			<span class="section-badge">FREQUENTLY ASKED QUESTIONS & KNOWLEDGE BASE</span>
+			<h2 class="section-title">TLS & JA4 Fingerprinting FAQ</h2>
+			<p class="section-subtitle">Everything you need to know about JA4 signatures, Cloudflare WAF bot detection, cURL terminal commands, and fixing Python 403 errors.</p>
 		</div>
 
-		<!-- Accordion Container -->
-		<div class="accordion-container">
-			{faqs.map((faq, idx) => (
-				<details class="faq-item" open={idx === 0}>
+		<div class="faq-grid">
+			{faqs.map((faq, index) => (
+				<details class="faq-card" open={index === 0}>
 					<summary class="faq-question">
-						<span class="q-icon">❓</span>
 						<span class="q-text">{faq.q}</span>
-						<span class="arrow-icon">▼</span>
+						<span class="q-icon">▼</span>
 					</summary>
 					<div class="faq-answer">
 						<p>{faq.a}</p>
@@ -57,86 +73,79 @@ const faqs = [
 	</div>
 </section>
 
-<!-- JSON-LD FAQPage Schema for Google & Bing Search Engines -->
-<script type="application/ld+json" set:html={JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": faqs.map(f => ({
-    "@type": "Question",
-    "name": f.q,
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": f.a
-    }
-  }))
-})}>
-</script>
+<!-- Inject Schema.org FAQPage structured data for Google Rich Results -->
+<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
 <style>
 	.faq-section { margin: 2.5rem 0; }
 
-	.section-title-group {
-		max-width: 680px;
-		margin: 0 auto 2rem;
-		text-align: center;
-	}
-
-	.accordion-container {
+	.faq-grid {
 		display: flex;
 		flex-direction: column;
 		gap: 0.85rem;
 	}
 
-	.faq-item {
-		background: rgba(9, 13, 22, 0.85);
+	.faq-card {
+		background: var(--bg-surface);
 		border: 1px solid var(--border-card);
 		border-radius: 10px;
 		overflow: hidden;
-		transition: all 0.2s ease;
+		transition: border-color 0.2s ease;
 	}
 
-	.faq-item[open] {
-		border-color: rgba(6, 182, 212, 0.35);
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+	.faq-card:hover {
+		border-color: rgba(56, 189, 248, 0.3);
 	}
 
 	.faq-question {
-		padding: 1rem 1.25rem;
+		padding: 1.15rem 1.25rem;
 		font-size: 0.95rem;
 		font-weight: 700;
 		color: #ffffff;
 		cursor: pointer;
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		list-style: none;
+		justify-content: space-between;
+		gap: 1rem;
 		user-select: none;
+		list-style: none;
 	}
 
 	.faq-question::-webkit-details-marker {
 		display: none;
 	}
 
-	.q-icon { font-size: 1rem; }
-	.q-text { flex: 1; }
+	.q-text {
+		flex: 1;
+		line-height: 1.4;
+	}
 
-	.arrow-icon {
-		font-size: 0.7rem;
+	.q-icon {
+		font-size: 0.75rem;
 		color: var(--accent-cyan);
 		transition: transform 0.2s ease;
 	}
 
-	.faq-item[open] .arrow-icon {
+	details[open] .q-icon {
 		transform: rotate(180deg);
 	}
 
 	.faq-answer {
-		padding: 0 1.25rem 1.25rem 3rem;
-		font-size: 0.88rem;
-		color: var(--text-muted);
-		line-height: 1.65;
+		padding: 0 1.25rem 1.15rem;
 		border-top: 1px solid rgba(255, 255, 255, 0.04);
-		margin-top: 0.5rem;
-		padding-top: 0.75rem;
+		font-size: 0.85rem;
+		color: var(--text-secondary);
+		line-height: 1.6;
+		white-space: pre-line;
+	}
+
+	.faq-answer p {
+		margin: 0;
+		padding-top: 0.85rem;
+	}
+
+	@media (max-width: 600px) {
+		.faq-question { padding: 0.95rem 1rem; font-size: 0.88rem; }
+		.faq-answer { padding: 0 1rem 0.95rem; font-size: 0.82rem; }
 	}
 </style>
