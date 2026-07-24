@@ -1,0 +1,134 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+---
+
+<Layout 
+	title="How to Spoof Chrome 139 TLS Fingerprint in Python (curl_cffi Guide)"
+	description="Step-by-step developer tutorial on spoofing Chrome 139 Client Hello TLS signature, ALPN, GREASE values, and HTTP/2 settings in Python to bypass WAF bot detection."
+>
+	<Header />
+
+	<main class="container article-main">
+		<article class="glass-card article-body">
+			<div class="article-meta-header">
+				<span class="badge badge-cyan">PYTHON AUTOMATION & BOT DEFENSE</span>
+				<h1 class="article-h1">How to Spoof Chrome 139 TLS Fingerprint in Python using curl_cffi</h1>
+				<div class="author-row">
+					<span>Published by JA4Checker Engineering</span> · <span>July 24, 2026</span> · <span>5 min read</span>
+				</div>
+			</div>
+
+			<div class="article-content">
+				<p class="lead-p">
+					When building automated integrations or scraping data for security research in Python, standard libraries like <code>requests</code> and <code>httpx</code> get blocked by Cloudflare and Akamai. Here is a step-by-step guide to impersonating a real Chrome 139 browser TLS signature.
+				</p>
+
+				<h2>Step 1: Install `curl_cffi`</h2>
+				<p>
+					Install <code>curl_cffi</code>, a Python binding for libcurl built with Chromium BoringSSL support:
+				</p>
+				<pre><code>pip install curl_cffi</code></pre>
+
+				<h2>Step 2: Send Request with Impersonation</h2>
+				<p>
+					Pass <code>impersonate="chrome120"</code> (or <code>chrome110</code>, <code>safari15_5</code>) to automatically match Chrome's exact TLS cipher suites, GREASE extensions, supported groups, and HTTP/2 SETTINGS frames:
+				</p>
+				<pre><code>from curl_cffi import requests
+
+# Make request with full Chrome 120 TLS Client Hello impersonation
+response = requests.get(
+    "https://ja4checker.com/api/json",
+    impersonate="chrome120"
+)
+
+data = response.json()
+print("My JA4 Fingerprint:", data["ja4"])
+print("Bot Risk Score:", data["risk_score"])
+print("Risk Level:", data["risk_level"])</code></pre>
+
+				<h2>Step 3: Verify Your JA4 Signature Live</h2>
+				<p>
+					Test your script against our live endpoint:
+				</p>
+				<pre><code>python -c "from curl_cffi import requests; print(requests.get('https://ja4checker.com/api/inspect', impersonate='chrome120').text)"</code></pre>
+
+				<div class="cta-box">
+					<h3>Verify Your Client Signature Live</h3>
+					<p>Test your active connection against our real-time microservice inspection endpoint.</p>
+					<a href="/#active-inspector" class="btn-primary">Launch Live JA4 Inspector &rarr;</a>
+				</div>
+			</div>
+		</article>
+	</main>
+
+	<Footer />
+</Layout>
+
+<style>
+	.article-main { padding: 3rem 0; }
+	.article-body { max-width: 820px; margin: 0 auto; padding: 2.5rem; }
+
+	.article-meta-header {
+		margin-bottom: 2rem;
+		padding-bottom: 1.5rem;
+		border-bottom: 1px solid var(--border-card);
+	}
+
+	.article-h1 {
+		font-size: 2.2rem;
+		font-weight: 800;
+		line-height: 1.25;
+		color: #ffffff;
+		margin: 0.85rem 0;
+	}
+
+	.author-row {
+		font-size: 0.82rem;
+		color: var(--text-muted);
+	}
+
+	.article-content {
+		line-height: 1.75;
+		color: #e2e8f0;
+	}
+
+	.lead-p {
+		font-size: 1.1rem;
+		color: #f1f5f9;
+		margin-bottom: 1.5rem;
+	}
+
+	h2 {
+		font-size: 1.4rem;
+		font-weight: 700;
+		color: #ffffff;
+		margin: 2rem 0 1rem;
+	}
+
+	p { margin-bottom: 1.25rem; font-size: 0.95rem; }
+
+	pre {
+		background: rgba(9, 13, 22, 0.9);
+		border: 1px solid var(--border-card);
+		border-radius: 8px;
+		padding: 1rem;
+		overflow-x: auto;
+		margin-bottom: 1.5rem;
+	}
+
+	code { color: #38bdf8; font-size: 0.88rem; }
+
+	.cta-box {
+		background: rgba(6, 182, 212, 0.08);
+		border: 1px solid rgba(6, 182, 212, 0.25);
+		border-radius: 12px;
+		padding: 1.5rem;
+		margin-top: 2.5rem;
+		text-align: center;
+	}
+
+	.cta-box h3 { font-size: 1.2rem; color: #ffffff; margin-bottom: 0.5rem; }
+	.cta-box p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem; }
+</style>

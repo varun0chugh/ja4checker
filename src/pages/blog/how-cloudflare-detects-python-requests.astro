@@ -1,0 +1,155 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+const headerExample = "headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/139.0.0.0'}";
+const pythonCode = `from curl_cffi import requests
+
+# Impersonates Chrome 120 BoringSSL TLS Client Hello & headers
+r = requests.get("https://ja4checker.com/api/json", impersonate="chrome120")
+print(r.json())`;
+---
+
+<Layout 
+	title="Why Cloudflare Blocks Python Requests (JA4 Fingerprint Guide)"
+	description="Comprehensive technical guide explaining why setting User-Agent: Chrome in Python requests gets blocked by Cloudflare 403 Forbidden, and how OpenSSL TLS Client Hello reveals bot scripts."
+>
+	<Header />
+
+	<main class="container article-main">
+		<article class="glass-card article-body">
+			<div class="article-meta-header">
+				<span class="badge badge-cyan">CLOUDFLARE WAF & TLS DIAGNOSTICS</span>
+				<h1 class="article-h1">Why Cloudflare Blocks Python Requests (And How TLS JA4 Fingerprinting Works)</h1>
+				<div class="author-row">
+					<span>Published by JA4Checker Engineering</span> · <span>July 24, 2026</span> · <span>6 min read</span>
+				</div>
+			</div>
+
+			<div class="article-content">
+				<p class="lead-p">
+					If you have ever written a Python script using <code>requests</code> or <code>urllib3</code> to fetch a web page, you have likely encountered Cloudflare’s notorious <strong>403 Forbidden</strong> or <strong>Attention Required / Cloudflare Challenge Screen</strong> — even after adding <code>{headerExample}</code>.
+				</p>
+
+				<h2>1. The Myth of the User-Agent Header</h2>
+				<p>
+					In the early days of web scraping, setting a browser-like <code>User-Agent</code> was enough to bypass simple bot filters. However, modern Web Application Firewalls (WAFs) like Cloudflare, Akamai Bot Manager, Datadome, and PerimeterX inspect requests at the <strong>Transport Layer Security (TLS) handshake level</strong> — before HTTP request headers are even processed.
+				</p>
+
+				<h2>2. How TLS Client Hello Fingerprinting Works</h2>
+				<p>
+					When your client connects to an HTTPS server, it sends an initial unencrypted <strong>TLS Client Hello</strong> packet. This packet contains cryptographic parameters that reveal the underlying client implementation:
+				</p>
+				<ul>
+					<li><strong>TLS Version Supported</strong> (e.g. TLS 1.3 vs TLS 1.2)</li>
+					<li><strong>Cipher Suite Order</strong> (OpenSSL orders ciphers differently than Google BoringSSL or Mozilla NSS)</li>
+					<li><strong>Supported Elliptic Curves & Groups</strong> (e.g. X25519, P-256)</li>
+					<li><strong>TLS Extensions & Signature Algorithms</strong></li>
+					<li><strong>GREASE Extension Values</strong> (Randomized dummy extensions added by Chrome to prevent middlebox ossification)</li>
+				</ul>
+
+				<h2>3. The JA4 Fingerprint String (`t13d...`)</h2>
+				<p>
+					The FoxIO JA4 specification converts these Client Hello parameters into a standardized string format:
+				</p>
+				<pre><code>t13d1516h2_8daaf6152771_000000000000</code></pre>
+				<p>
+					When Cloudflare receives a request where the <code>User-Agent</code> claims to be <em>Chrome 139 on Windows 11</em>, but the incoming TLS Client Hello matches <em>Python OpenSSL 3.0</em> (which lacks GREASE extensions and has standard OpenSSL cipher ordering), Cloudflare flags a <strong>Fingerprint Mismatch</strong> and blocks the connection instantly.
+				</p>
+
+				<h2>4. How to Debug & Fix Python Requests Blocking</h2>
+				<p>
+					To resolve TLS fingerprint blocking in Python:
+				</p>
+				<ol>
+					<li>Inspect your active client signature on our <a href="/#active-inspector">JA4 Live Inspector</a>.</li>
+					<li>Use <code>curl_cffi</code> which binds libcurl with Chrome’s TLS BoringSSL library:</li>
+				</ol>
+				<pre><code>{pythonCode}</code></pre>
+
+				<div class="cta-box">
+					<h3>Test Your Client Signature Now</h3>
+					<p>Run your Python, Go, or cURL client against our live endpoint to get an immediate WAF risk score.</p>
+					<a href="/#active-inspector" class="btn-primary">Launch Live JA4 Inspector &rarr;</a>
+				</div>
+			</div>
+		</article>
+	</main>
+
+	<Footer />
+</Layout>
+
+<style>
+	.article-main { padding: 3rem 0; }
+	.article-body { max-width: 820px; margin: 0 auto; padding: 2.5rem; }
+
+	.article-meta-header {
+		margin-bottom: 2rem;
+		padding-bottom: 1.5rem;
+		border-bottom: 1px solid var(--border-card);
+	}
+
+	.article-h1 {
+		font-size: 2.2rem;
+		font-weight: 800;
+		line-height: 1.25;
+		color: #ffffff;
+		margin: 0.85rem 0;
+	}
+
+	.author-row {
+		font-size: 0.82rem;
+		color: var(--text-muted);
+	}
+
+	.article-content {
+		line-height: 1.75;
+		color: #e2e8f0;
+	}
+
+	.lead-p {
+		font-size: 1.1rem;
+		color: #f1f5f9;
+		margin-bottom: 1.5rem;
+	}
+
+	h2 {
+		font-size: 1.4rem;
+		font-weight: 700;
+		color: #ffffff;
+		margin: 2rem 0 1rem;
+	}
+
+	p { margin-bottom: 1.25rem; font-size: 0.95rem; }
+
+	ul, ol {
+		margin: 0 0 1.5rem 1.5rem;
+		font-size: 0.95rem;
+	}
+
+	li { margin-bottom: 0.5rem; }
+
+	pre {
+		background: rgba(9, 13, 22, 0.9);
+		border: 1px solid var(--border-card);
+		border-radius: 8px;
+		padding: 1rem;
+		overflow-x: auto;
+		margin-bottom: 1.5rem;
+	}
+
+	code { color: #38bdf8; font-size: 0.88rem; }
+
+	.cta-box {
+		background: rgba(6, 182, 212, 0.08);
+		border: 1px solid rgba(6, 182, 212, 0.25);
+		border-radius: 12px;
+		padding: 1.5rem;
+		margin-top: 2.5rem;
+		text-align: center;
+	}
+
+	.cta-box h3 { font-size: 1.2rem; color: #ffffff; margin-bottom: 0.5rem; }
+	.cta-box p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem; }
+</style>

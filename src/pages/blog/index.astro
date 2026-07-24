@@ -1,0 +1,124 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+const articles = [
+  {
+    slug: 'how-cloudflare-detects-python-requests',
+    title: 'Why Cloudflare Blocks Python Requests (And How TLS JA4 Fingerprinting Works)',
+    desc: 'Learn why setting User-Agent: Chrome in Python requests still gets blocked with 403 Forbidden by Cloudflare, Akamai, and Datadome, and how OpenSSL cipher ordering reveals automated scripts.',
+    date: 'July 24, 2026',
+    readTime: '6 min read',
+    tag: 'Cloudflare WAF'
+  },
+  {
+    slug: 'ja3-vs-ja4-fingerprint-explained',
+    slugTitle: 'JA3 vs JA4 Fingerprint Specification: Technical Comparison',
+    title: 'JA3 vs JA4 TLS Fingerprint: Differences & Technical Specification',
+    desc: 'Discover why JA3 fingerprinting was superseded by FoxIO’s JA4+ standard. Learn how JA4, JA4H, and JA4T solve SSL/TLS inspection, GREASE randomization, and HTTP/2 framing challenges.',
+    date: 'July 24, 2026',
+    readTime: '8 min read',
+    tag: 'JA4 Specification'
+  },
+  {
+    slug: 'how-to-spoof-chrome-tls-fingerprint-in-python',
+    slugTitle: 'How to Spoof Chrome 139 TLS Fingerprint in Python (curl_cffi Guide)',
+    title: 'How to Spoof Chrome 139 TLS Fingerprint in Python using curl_cffi',
+    desc: 'Step-by-step tutorial on matching Chrome 139 Client Hello TLS signature, ALPN, and HTTP/2 settings in Python to bypass WAF bot detection cleanly.',
+    date: 'July 24, 2026',
+    readTime: '5 min read',
+    tag: 'Python Automation'
+  }
+];
+---
+
+<Layout 
+	title="TLS & JA4 Fingerprinting SEO Guides | JA4Checker Blog"
+	description="In-depth developer guides on JA4 TLS fingerprinting, bypassing Cloudflare 403 blocks in Python, JA3 vs JA4 specifications, and HTTP/2 bot detection."
+>
+	<Header />
+
+	<main class="container blog-index-main">
+		<div class="blog-header text-center">
+			<span class="badge badge-cyan">PROGRAMMATIC SEO & TECHNICAL GUIDES</span>
+			<h1 class="blog-title">TLS Fingerprinting & WAF Debugging Guides</h1>
+			<p class="blog-subtitle">
+				Learn how modern Web Application Firewalls inspect Client Hello handshakes and how to debug automated client connections.
+			</p>
+		</div>
+
+		<div class="articles-grid">
+			{articles.map(art => (
+				<article class="glass-card article-card">
+					<div class="card-meta">
+						<span class="badge badge-cyan">{art.tag}</span>
+						<span class="meta-time">{art.date} · {art.readTime}</span>
+					</div>
+					<h2 class="art-title">
+						<a href={`/blog/${art.slug}`}>{art.title}</a>
+					</h2>
+					<p class="art-desc">{art.desc}</p>
+					<a href={`/blog/${art.slug}`} class="read-more-link">Read Full Guide &rarr;</a>
+				</article>
+			))}
+		</div>
+	</main>
+
+	<Footer />
+</Layout>
+
+<style>
+	.blog-index-main { padding: 3rem 0; }
+	.blog-header { max-width: 720px; margin: 0 auto 3rem; text-align: center; }
+	.blog-title { font-size: 2.5rem; font-weight: 800; margin: 0.85rem 0; color: #ffffff; }
+	.blog-subtitle { font-size: 1.05rem; color: var(--text-muted); }
+
+	.articles-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1.5rem;
+	}
+
+	.article-card {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+	}
+
+	.card-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 1rem;
+	}
+
+	.meta-time { font-size: 0.75rem; color: var(--text-muted); }
+
+	.art-title {
+		font-size: 1.15rem;
+		font-weight: 700;
+		line-height: 1.35;
+		margin-bottom: 0.75rem;
+	}
+
+	.art-title a { color: #ffffff; }
+	.art-title a:hover { color: var(--accent-cyan); }
+
+	.art-desc {
+		font-size: 0.85rem;
+		color: var(--text-muted);
+		line-height: 1.6;
+		margin-bottom: 1.25rem;
+	}
+
+	.read-more-link {
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--accent-cyan);
+	}
+
+	@media (max-width: 900px) {
+		.articles-grid { grid-template-columns: 1fr; }
+	}
+</style>
