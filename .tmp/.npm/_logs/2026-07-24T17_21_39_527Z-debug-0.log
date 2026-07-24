@@ -1,0 +1,18 @@
+0 verbose cli /Users/varunchugh/node-bin/bin/node /Users/varunchugh/node-bin/bin/npm
+1 info using npm@10.9.0
+2 info using node@v22.12.0
+3 silly config load:file:/Users/varunchugh/node-bin/lib/node_modules/npm/npmrc
+4 silly config load:file:/Users/varunchugh/ja4-inspector-microservice/.npmrc
+5 silly config load:file:/Users/varunchugh/ja4-inspector-microservice/.tmp/.npmrc
+6 silly config load:file:/Users/varunchugh/node-bin/etc/npmrc
+7 verbose title npm config get registry
+8 verbose argv "config" "get" "registry"
+9 verbose logfile logs-max:10 dir:/Users/varunchugh/ja4-inspector-microservice/.tmp/.npm/_logs/2026-07-24T17_21_39_527Z-
+10 verbose logfile /Users/varunchugh/ja4-inspector-microservice/.tmp/.npm/_logs/2026-07-24T17_21_39_527Z-debug-0.log
+11 silly logfile done cleaning log files
+12 verbose cwd /Users/varunchugh/ja4-inspector-microservice
+13 verbose os Darwin 25.5.0
+14 verbose node v22.12.0
+15 verbose npm  v10.9.0
+16 verbose exit 0
+17 info ok
