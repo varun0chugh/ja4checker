@@ -47,9 +47,15 @@ ${analysis.botWafAnalysis.signals.map(sig => `   [${sig.status.padEnd(4)}] ${sig
 
 -------------------------------------------------------------------
  ⚙️  CLI ENDPOINTS & API QUICK COMMANDS:
-   • Get raw JA4 string : curl https://ja4checker.com/api/ja4
-   • Get full JSON dump : curl https://ja4checker.com/api/json
-   • Search database    : curl https://ja4checker.com/api/db?q=chrome
+    • Get raw JA4 string    : curl https://ja4checker.com/api/ja4
+    • Get full JSON dump    : curl https://ja4checker.com/api/json
+    • Get your public IP    : curl https://ja4checker.com/api/ip
+    • Full network identity : curl https://ja4checker.com/api/whoami
+    • Echo HTTP headers     : curl https://ja4checker.com/api/headers
+    • TLS deep inspector    : curl https://ja4checker.com/api/tls
+    • Am I a bot? verdict   : curl https://ja4checker.com/api/score
+    • DNS lookup            : curl https://ja4checker.com/api/dns/google.com
+    • Search database       : curl https://ja4checker.com/api/db?q=chrome
 ===================================================================
 `;
 
