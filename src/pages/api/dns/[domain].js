@@ -1,4 +1,4 @@
-// GET /api/dns/[domain] — DNS Resolution from Cloudflare Edge via DoH (JSON)
+// GET /api/dns/[domain] or /api/dns?domain=example.com — DNS Resolution from Cloudflare Edge via DoH (JSON)
 
 export const prerender = false;
 
@@ -16,7 +16,7 @@ async function queryDNS(domain, type) {
     if (!data.Answer) return [];
     return data.Answer
       .filter(a => a.type === getTypeCode(type))
-      .map(a => a.data.replace(/\.$/g, '')); // strip trailing dot
+      .map(a => a.data.replace(/\.$/g, ''));
   } catch {
     return [];
   }
@@ -50,15 +50,16 @@ export const ALL = async ({ params, request }) => {
   const city = cf.city || '';
   const country = cf.country || '';
 
-  // Extract domain from URL path
   const url = new URL(request.url);
-  const pathParts = url.pathname.replace('/api/dns/', '').split('/');
-  const domain = pathParts[0];
+  const pathParts = url.pathname.split('/').filter(Boolean);
+  const domainFromPath = pathParts[pathParts.length - 1];
+
+  const domain = params?.domain || url.searchParams.get('q') || url.searchParams.get('domain') || (domainFromPath !== 'dns' ? domainFromPath : '');
 
   if (!domain || domain.length < 3 || !domain.includes('.')) {
     return new Response(JSON.stringify({
-      error: 'Invalid domain',
-      usage: 'GET /api/dns/{domain}',
+      error: 'Invalid or missing domain',
+      usage: 'GET /api/dns/{domain} or GET /api/dns?domain={domain}',
       example: 'curl -s https://ja4checker.com/api/dns/google.com'
     }, null, 2) + '\n', {
       status: 400,
@@ -71,7 +72,6 @@ export const ALL = async ({ params, request }) => {
 
   const startTime = Date.now();
 
-  // Query all record types in parallel
   const [aRecords, aaaaRecords, nsRecords, mxRecords, txtRecords, cnameRecords, ttl] = await Promise.all([
     queryDNS(domain, 'A'),
     queryDNS(domain, 'AAAA'),
@@ -84,11 +84,9 @@ export const ALL = async ({ params, request }) => {
 
   const queryTimeMs = Date.now() - startTime;
 
-  // Detect if domain is behind Cloudflare
   const cfNameservers = ['ns.cloudflare.com'];
   const isCloudflareProxied = nsRecords.some(ns => cfNameservers.some(cfNs => ns.toLowerCase().includes(cfNs)));
 
-  // Detect common CDN/hosting providers from NS records
   let cdnProvider = null;
   const nsJoined = nsRecords.join(' ').toLowerCase();
   if (nsJoined.includes('cloudflare')) cdnProvider = 'Cloudflare';
